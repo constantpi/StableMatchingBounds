@@ -103,4 +103,20 @@ theorem boundary_eq_iff_partnerOfMan_eq {n : ℕ} {smp : SMP n}
       rw [hPartner] at hPref
       exact m.prefers_irrefl _ hPref
 
+/-- 下方閉集合 `D` の各男性における境界を並べたベクトル。 -/
+noncomputable def boundaryVector {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) : smp.Man → ℕ :=
+  fun m => boundary D m
+
+/-- 境界ベクトルは回転の下方閉集合を一意に決める。 -/
+theorem boundaryVector_injective {n : ℕ} {smp : SMP n} :
+    Function.Injective (boundaryVector (smp := smp)) := by
+  intro D E h
+  have hMatching :
+      StableMatching.ofRotationLowerSet D = StableMatching.ofRotationLowerSet E :=
+    StableMatching.ext_partnerOfMan fun m =>
+      (boundary_eq_iff_partnerOfMan_eq D E m).mp (congrFun h m)
+  simpa only [StableMatching.toRotationLowerSet_ofRotationLowerSet] using
+    congrArg StableMatching.toRotationLowerSet hMatching
+
 end StableMatchingBounds
