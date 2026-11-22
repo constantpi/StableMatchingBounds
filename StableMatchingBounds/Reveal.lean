@@ -34,8 +34,6 @@ theorem boundary_mem_candidateBoundaries {n : ℕ} {smp : SMP n}
 theorem candidateCount_pos {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) :
     0 < candidateCount D U m := by
-  let equiv := (Rotation.stableMatchingOrderIsoLowerSet (smp := smp)).symm
-  letI : Finite (LowerSet (Rotation smp)) := Finite.of_injective equiv equiv.injective
   have hFinite : (candidateBoundaries D U m).Finite := by
     apply (Set.finite_range (fun E : LowerSet (Rotation smp) => boundaryVector E m)).subset
     rintro t ⟨E, hBoundary, _⟩

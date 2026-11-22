@@ -10,9 +10,6 @@ namespace StableMatchingBounds
 noncomputable def conditionalBoundaryDistribution {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) :
     PMF ℕ := by
-  let equiv := (Rotation.stableMatchingOrderIsoLowerSet (smp := smp)).symm
-  letI : Finite (LowerSet (Rotation smp)) := Finite.of_injective equiv equiv.injective
-  letI : Fintype (LowerSet (Rotation smp)) := Fintype.ofFinite _
   letI : Nonempty (LowerSet (Rotation smp)) := ⟨D⟩
   let p := PMF.uniformOfFintype (LowerSet (Rotation smp))
   exact (p.filter {E | revealHistory E U m = revealHistory D U m}
