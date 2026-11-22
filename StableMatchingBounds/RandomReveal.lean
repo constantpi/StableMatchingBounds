@@ -4,6 +4,7 @@ import Mathlib.Probability.Independence.Basic
 import StableMatchingBounds.RevealEntropy
 
 open StableMatching StableMatching.SMP MeasureTheory ProbabilityTheory
+open scoped BigOperators
 
 namespace StableMatchingBounds
 
@@ -139,9 +140,8 @@ private theorem integrable_average_log_candidateCount {n : ℕ} {smp : SMP n} (m
 theorem log_card_stableMatching_le_sum_expected_log_candidateCount
     {n : ℕ} (smp : SMP n) :
     Real.log (Fintype.card smp.StableMatching : ℝ) ≤
-      ∑ m : smp.Man, ∫ U : RevealPriority smp,
-        averageOverDownsets (fun D => Real.log (candidateCount D U m : ℝ))
-          ∂(revealPriorityMeasure smp) := by
+      ∑ m : smp.Man, (revealPriorityMeasure smp)[fun U : RevealPriority smp =>
+        𝔼 D, Real.log (candidateCount D U m : ℝ)] := by
   let contribution (m : smp.Man) (U : RevealPriority smp) : ℝ :=
     averageOverDownsets (fun D => Real.log (candidateCount D U m : ℝ))
   have hIntegrable (m : smp.Man) : Integrable (contribution m) (revealPriorityMeasure smp) :=
@@ -161,5 +161,8 @@ theorem log_card_stableMatching_le_sum_expected_log_candidateCount
     _ = ∑ m : smp.Man, ∫ U : RevealPriority smp, contribution m U
           ∂(revealPriorityMeasure smp) :=
       integral_finset_sum Finset.univ fun m _ => hIntegrable m
+    _ = ∑ m : smp.Man, (revealPriorityMeasure smp)[fun U : RevealPriority smp =>
+          𝔼 D, Real.log (candidateCount D U m : ℝ)] := by
+      simp only [contribution, averageOverDownsets, Fintype.expect_eq_sum_div_card]
 
 end StableMatchingBounds
