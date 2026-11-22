@@ -40,4 +40,19 @@ theorem conditionalBoundaryEntropy_le_log_candidateCount {n : ℕ} {smp : SMP n}
   simpa only [conditionalBoundaryEntropy, support_conditionalBoundaryDistribution, candidateCount]
     using finiteEntropy_le_log_ncard_support (conditionalBoundaryDistribution D U m) hFinite
 
+/-- 下方閉集合を一様に選んだときの `f` の平均。 -/
+noncomputable def averageOverDownsets {n : ℕ} {smp : SMP n}
+    (f : LowerSet (Rotation smp) → ℝ) : ℝ :=
+  (∑ D, f D) / (Fintype.card (LowerSet (Rotation smp)) : ℝ)
+
+/-- 男性 `m` の条件付きエントロピーの平均は、候補数の対数の平均以下である。 -/
+theorem average_conditionalBoundaryEntropy_le_average_log_candidateCount
+    {n : ℕ} {smp : SMP n} (U : RevealPriority smp) (m : smp.Man) :
+    averageOverDownsets (fun D => conditionalBoundaryEntropy D U m) ≤
+      averageOverDownsets (fun D => Real.log (candidateCount D U m : ℝ)) := by
+  unfold averageOverDownsets
+  exact div_le_div_of_nonneg_right
+    (Finset.sum_le_sum fun D _ => conditionalBoundaryEntropy_le_log_candidateCount D U m)
+    (Nat.cast_nonneg _)
+
 end StableMatchingBounds
