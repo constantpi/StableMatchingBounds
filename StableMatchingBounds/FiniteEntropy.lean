@@ -127,4 +127,138 @@ theorem finiteEntropy_uniformOfFintype_map {α β : Type*}
   rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     sub_div, mul_div_cancel_left₀ _ hCardPos.ne']
 
+/-- 一様分布を部分集合に条件づけると、その部分集合上の一様分布になる。 -/
+private theorem uniform_filter_eq_subtype_map {α : Type*} [Fintype α] [Nonempty α]
+    (s : Set α) [Fintype s] [Nonempty s]
+    (h : ∃ a ∈ s, a ∈ (PMF.uniformOfFintype α).support) :
+    (PMF.uniformOfFintype α).filter s h = (PMF.uniformOfFintype s).map Subtype.val := by
+  classical
+  have hTotal : (∑' a, s.indicator (PMF.uniformOfFintype α) a) =
+      (Fintype.card s : ℝ≥0∞) * (Fintype.card α : ℝ≥0∞)⁻¹ := by
+    rw [← tsum_subtype, tsum_fintype]
+    simp only [PMF.uniformOfFintype_apply, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  apply PMF.ext
+  intro a
+  rw [PMF.filter_apply, hTotal, uniformOfFintype_map_apply_eq_ncard_div]
+  by_cases ha : a ∈ s
+  · have hFiber : ({x : s | x.1 = a} : Set s) = {⟨a, ha⟩} := by
+      ext x
+      change x.1 = a ↔ x = (⟨a, ha⟩ : s)
+      exact ⟨fun hx => Subtype.ext hx, fun hx => congrArg Subtype.val hx⟩
+    rw [Set.indicator_of_mem ha, PMF.uniformOfFintype_apply, hFiber, Set.ncard_singleton,
+      Nat.cast_one, ← div_eq_mul_inv]
+    have hNonzero : (Fintype.card α : ℝ≥0∞)⁻¹ ≠ 0 :=
+      ENNReal.inv_ne_zero.mpr (ENNReal.natCast_ne_top _)
+    have hFinite : (Fintype.card α : ℝ≥0∞)⁻¹ ≠ ⊤ :=
+      ENNReal.inv_ne_top.mpr (by exact_mod_cast Fintype.card_ne_zero)
+    simpa only [one_mul] using
+      ENNReal.mul_div_mul_right 1 (Fintype.card s : ℝ≥0∞) hNonzero hFinite
+  · have hFiber : ({x : s | x.1 = a} : Set s) = ∅ := by
+      ext x
+      simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+      intro hx
+      exact ha (hx ▸ x.2)
+    rw [Set.indicator_of_notMem ha, zero_mul, hFiber, Set.ncard_empty, Nat.cast_zero]
+    simp
+
+/-- エントロピーは分布だけで決まり、台の有限性の証明に依存しない。 -/
+private theorem finiteEntropy_congr {α : Type*} {p q : PMF α}
+    (h : p = q) (hp : p.support.Finite) (hq : q.support.Finite) :
+    finiteEntropy p hp = finiteEntropy q hq := by
+  subst q
+  rfl
+
+open scoped Classical in
+/-- 各逆像での平均を全入力について足すと、元の有限和になる。 -/
+private theorem sum_fiber_average {α β : Type*} [Fintype α] (f : α → β) (g : α → ℝ) :
+    (∑ a, (∑ x ∈ Finset.univ with f x = f a, g x) /
+      ((Finset.univ.filter (fun x => f x = f a)).card : ℝ)) = ∑ a, g a := by
+  classical
+  let values := (Finset.univ : Finset α).image f
+  have hMapsTo (a : α) (ha : a ∈ Finset.univ) : f a ∈ values :=
+    Finset.mem_image_of_mem f ha
+  calc
+    _ = ∑ b ∈ values, ∑ a ∈ Finset.univ with f a = b,
+        (∑ x ∈ Finset.univ with f x = b, g x) /
+          ((Finset.univ.filter (fun x => f x = b)).card : ℝ) :=
+      (Finset.sum_fiberwise_of_maps_to' hMapsTo _).symm
+    _ = ∑ b ∈ values, ∑ a ∈ Finset.univ with f a = b, g a := by
+      apply Finset.sum_congr rfl
+      intro b hb
+      have hNonempty : ((Finset.univ : Finset α).filter (fun a => f a = b)).Nonempty := by
+        obtain ⟨a, ha, hab⟩ := Finset.mem_image.mp hb
+        exact ⟨a, Finset.mem_filter.mpr ⟨ha, hab⟩⟩
+      have hCard := Nat.cast_pos (α := ℝ) |>.mpr (Finset.card_pos.mpr hNonempty)
+      rw [Finset.sum_const, nsmul_eq_mul, ← mul_div_assoc, mul_div_cancel_left₀ _ hCard.ne']
+    _ = _ := Finset.sum_fiberwise_of_maps_to hMapsTo g
+
+open scoped Classical in
+/-- 履歴を固定した観測値のエントロピーを、履歴と新しい観測値の逆像の濃度で表す。 -/
+private theorem finiteEntropy_uniform_filter_map {α β γ : Type*}
+    [Fintype α] [Nonempty α] (f : α → β) (g : α → γ) (a : α)
+    (hFinite : (((PMF.uniformOfFintype α).filter {x | f x = f a}
+      ⟨a, rfl, PMF.mem_support_uniformOfFintype a⟩).map g).support.Finite) :
+    finiteEntropy (((PMF.uniformOfFintype α).filter {x | f x = f a}
+      ⟨a, rfl, PMF.mem_support_uniformOfFintype a⟩).map g) hFinite =
+      Real.log (({x : α | f x = f a} : Set α).ncard : ℝ) -
+        (∑ x ∈ Finset.univ with f x = f a,
+          Real.log (({y : α | f y = f x ∧ g y = g x} : Set α).ncard : ℝ)) /
+          ((Finset.univ.filter (fun x => f x = f a)).card : ℝ) := by
+  classical
+  let s : Set α := {x | f x = f a}
+  letI : Fintype s := Fintype.ofFinite s
+  letI : Nonempty s := ⟨⟨a, rfl⟩⟩
+  let g' (x : s) := g x.1
+  have hDistribution :
+      ((PMF.uniformOfFintype α).filter s ⟨a, rfl, PMF.mem_support_uniformOfFintype a⟩).map g =
+        (PMF.uniformOfFintype s).map g' := by
+    rw [uniform_filter_eq_subtype_map, PMF.map_comp]
+    rfl
+  have hSupport : ((PMF.uniformOfFintype s).map g').support.Finite := hDistribution ▸ hFinite
+  have hEntropy := (finiteEntropy_congr hDistribution hFinite hSupport).trans
+    (finiteEntropy_uniformOfFintype_map g' hSupport)
+  have hCard : Fintype.card s = s.ncard := by
+    rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq]
+  have hFilterCard : ((Finset.univ : Finset α).filter (fun x => f x = f a)).card = s.ncard := by
+    change (Finset.univ.filter (fun x => f x = f a)).card =
+      ({x : α | f x = f a} : Set α).ncard
+    rw [Set.ncard_eq_toFinset_card]
+    congr 1
+    ext x
+    simp
+  have hJoint (x : s) :
+      ({y : s | g' y = g' x} : Set s).ncard =
+        ({y : α | f y = f x.1 ∧ g y = g x.1} : Set α).ncard := by
+    let equiv : ({y : s | g' y = g' x} : Set s) ≃
+        ({y : α | f y = f x.1 ∧ g y = g x.1} : Set α) :=
+      { toFun := fun y => ⟨y.1.1, y.1.2.trans x.2.symm, y.2⟩
+        invFun := fun y => ⟨⟨y.1, y.2.1.trans x.2⟩, y.2.2⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+    simpa only [Nat.card_coe_set_eq] using Nat.card_congr equiv
+  have hSum :
+      (∑ x : s, Real.log (({y : s | g' y = g' x} : Set s).ncard : ℝ)) =
+        ∑ x ∈ Finset.univ with f x = f a,
+          Real.log (({y : α | f y = f x ∧ g y = g x} : Set α).ncard : ℝ) := by
+    simp_rw [hJoint]
+    exact (Finset.sum_subtype (p := fun x : α => x ∈ s)
+      (Finset.univ.filter (fun x => f x = f a)) (by intro x; simp [s])
+      (fun x => Real.log (({y : α | f y = f x ∧ g y = g x} : Set α).ncard : ℝ))).symm
+  simpa only [hCard, hFilterCard, hSum] using hEntropy
+
+/-- 連鎖律の一段を、一様な入力の逆像の対数濃度の差として表す。 -/
+theorem average_finiteEntropy_uniformOfFintype_filter_map
+    {α β γ : Type*} [Fintype α] [Nonempty α] (f : α → β) (g : α → γ)
+    (hFinite : ∀ a : α, (((PMF.uniformOfFintype α).filter {x | f x = f a}
+      ⟨a, rfl, PMF.mem_support_uniformOfFintype a⟩).map g).support.Finite) :
+    (∑ a, finiteEntropy (((PMF.uniformOfFintype α).filter {x | f x = f a}
+      ⟨a, rfl, PMF.mem_support_uniformOfFintype a⟩).map g) (hFinite a)) /
+        (Fintype.card α : ℝ) =
+      (∑ a, Real.log (({x : α | f x = f a} : Set α).ncard : ℝ)) / (Fintype.card α : ℝ) -
+        (∑ a, Real.log (({x : α | f x = f a ∧ g x = g a} : Set α).ncard : ℝ)) /
+          (Fintype.card α : ℝ) := by
+  classical
+  simp_rw [finiteEntropy_uniform_filter_map]
+  rw [Finset.sum_sub_distrib, sum_fiber_average, sub_div]
+
 end StableMatchingBounds
