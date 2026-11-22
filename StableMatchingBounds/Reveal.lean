@@ -42,4 +42,27 @@ theorem candidateCount_pos {n : ℕ} {smp : SMP n}
     exact ⟨E, hBoundary⟩
   exact (Set.ncard_pos hFinite).mpr ⟨boundaryVector D m, boundary_mem_candidateBoundaries D U m⟩
 
+/-- 男性 `m` の境界を公開する直前までに公開された境界。 -/
+noncomputable def revealHistory {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) :
+    {v : smp.Man // U.RevealedBefore v m} → ℕ :=
+  fun v => boundaryVector D v.1
+
+/-- 候補値は、同じ公開履歴を持つ下方閉集合での境界値全体である。 -/
+theorem candidateBoundaries_eq_image_of_revealHistory {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) :
+    candidateBoundaries D U m =
+      (fun E : LowerSet (Rotation smp) => boundaryVector E m) ''
+        {E | revealHistory E U m = revealHistory D U m} := by
+  ext t
+  constructor
+  · rintro ⟨E, hValue, hAgrees⟩
+    refine ⟨E, ?_, hValue⟩
+    change revealHistory E U m = revealHistory D U m
+    funext v
+    exact hAgrees v.1 v.2
+  · rintro ⟨E, hHistory, hValue⟩
+    change revealHistory E U m = revealHistory D U m at hHistory
+    exact ⟨E, hValue, fun v hv => congrFun hHistory ⟨v, hv⟩⟩
+
 end StableMatchingBounds
