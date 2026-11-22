@@ -1,4 +1,5 @@
 import Mathlib.Probability.Distributions.Uniform
+import StableMatchingBounds.FiniteEntropy
 import StableMatchingBounds.Reveal
 
 open StableMatching StableMatching.SMP
@@ -24,5 +25,22 @@ theorem support_conditionalBoundaryDistribution {n : ℕ} {smp : SMP n}
     (conditionalBoundaryDistribution D U m).support = candidateBoundaries D U m := by
   rw [candidateBoundaries_eq_image_of_revealHistory]
   simp [conditionalBoundaryDistribution, PMF.support_map, PMF.support_filter]
+
+/-- 観測された公開履歴の下での男性 `m` の境界値のエントロピー。 -/
+noncomputable def conditionalBoundaryEntropy {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) : ℝ :=
+  finiteEntropy (conditionalBoundaryDistribution D U m) (by
+    rw [support_conditionalBoundaryDistribution]
+    exact Set.finite_of_ncard_pos (candidateCount_pos D U m))
+
+/-- 各公開履歴における境界値のエントロピーは、候補数の自然対数以下である。 -/
+theorem conditionalBoundaryEntropy_le_log_candidateCount {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) :
+    conditionalBoundaryEntropy D U m ≤ Real.log (candidateCount D U m : ℝ) := by
+  have hFinite : (conditionalBoundaryDistribution D U m).support.Finite := by
+    rw [support_conditionalBoundaryDistribution]
+    exact Set.finite_of_ncard_pos (candidateCount_pos D U m)
+  simpa only [conditionalBoundaryEntropy, support_conditionalBoundaryDistribution, candidateCount]
+    using finiteEntropy_le_log_ncard_support (conditionalBoundaryDistribution D U m) hFinite
 
 end StableMatchingBounds
