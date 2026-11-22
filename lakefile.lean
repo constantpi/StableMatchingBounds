@@ -8,4 +8,4 @@ package "StableMatchingBounds" where
 lean_lib «StableMatchingBounds» where
   -- add library configuration options here
 
-require StableMatching from git "https://github.com/constantpi/StableMatchingLean.git" @ "ee782638574b1b7bf05af616e38ce6c12c7bd659"
+require StableMatching from git "https://github.com/constantpi/StableMatchingLean.git" @ "4d830a01c758a0351b0b9803b6557d39cb26d466"
