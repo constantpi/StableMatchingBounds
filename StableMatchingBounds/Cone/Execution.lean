@@ -98,10 +98,6 @@ theorem Cone.exists_linearExtension {n : ℕ} {smp : SMP n}
       (∀ ρ : OutwardRotation D dir, ρ ∈ rs ↔ ρ ∈ K) ∧
       rs.Pairwise (fun ρ σ => ¬ σ ≤ ρ) := by
   classical
-  letI : Finite (OutwardRotation D dir) := by
-    cases dir
-    · exact inferInstanceAs (Finite (ForwardRotation D))
-    · exact inferInstanceAs (Finite {ρ : Rotation smp // ρ ∈ D})
   let Rotations := {ρ : OutwardRotation D dir // ρ ∈ K}
   letI : Fintype (LinearExtension Rotations) := Fintype.ofFinite Rotations
   let sorted := (Finset.univ : Finset (LinearExtension Rotations)).sort (· ≤ ·)

@@ -33,6 +33,14 @@ noncomputable instance outwardRotationPartialOrder {n : ℕ} {smp : SMP n}
   · exact inferInstanceAs (PartialOrder (ForwardRotation D))
   · exact inferInstanceAs (PartialOrder (BackwardRotation D))
 
+/-- 指定方向にある外向き回転は有限個である。 -/
+instance OutwardRotation.finite {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection) :
+    Finite (OutwardRotation D dir) := by
+  cases dir
+  · exact inferInstanceAs (Finite (ForwardRotation D))
+  · exact inferInstanceAs (Finite (BackwardRotation D))
+
 /-- 外向き順序の元から、元の回転を取り出す。 -/
 def OutwardRotation.toRotation {n : ℕ} {smp : SMP n}
     {D : LowerSet (Rotation smp)} {dir : OutwardDirection}
