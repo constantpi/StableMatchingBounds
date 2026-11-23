@@ -1,7 +1,7 @@
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Probability.Independence.Basic
-import StableMatchingBounds.RevealEntropy
+import StableMatchingBounds.Reveal.Entropy
 
 open StableMatching StableMatching.SMP MeasureTheory ProbabilityTheory
 open scoped BigOperators

@@ -1,5 +1,5 @@
 import Mathlib.Data.Finset.Sort
-import StableMatchingBounds.RevealDistribution
+import StableMatchingBounds.Reveal.Distribution
 
 open StableMatching StableMatching.SMP
 

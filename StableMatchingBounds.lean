@@ -1,10 +1,10 @@
 import StableMatching
 import StableMatchingBounds.Boundary
 import StableMatchingBounds.Reveal
-import StableMatchingBounds.RevealDistribution
+import StableMatchingBounds.Reveal.Distribution
 import StableMatchingBounds.FiniteEntropy
-import StableMatchingBounds.RevealEntropy
-import StableMatchingBounds.RandomReveal
+import StableMatchingBounds.Reveal.Entropy
+import StableMatchingBounds.Reveal.Random
 import StableMatchingBounds.OutwardOrder
 import StableMatchingBounds.Cone
-import StableMatchingBounds.ConeExecution
+import StableMatchingBounds.Cone.Execution
