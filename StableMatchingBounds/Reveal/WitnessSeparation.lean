@@ -291,4 +291,74 @@ theorem expected_logOneAddDepths_le_resampleWitness
     hPreserve.integral_comp' f, hPreserve.integral_comp' g] at hIntegral
   linarith
 
+/-- 固定優先度の分布では、指定した座標はほとんど確実に固定値を取る。 -/
+private theorem ae_eq_revealPriorityWithFixed
+    {n : ℕ} {smp : SMP n} (m : smp.Man) (x : ℝ) :
+    ∀ᵐ U ∂revealPriorityMeasureWithFixed m x, U m = x := by
+  classical
+  let ν (w : smp.Man) : Measure ℝ :=
+    if w = m then Measure.dirac x else (volume : Measure ℝ).restrict (Set.Icc 0 1)
+  letI (w : smp.Man) : IsProbabilityMeasure (ν w) := isProbabilityMeasure_fixedCoordinate m x w
+  change ∀ᵐ U ∂Measure.pi ν, U m = x
+  have hDirac : ∀ᵐ y ∂ν m, y = x := by
+    rw [show ν m = Measure.dirac x by simp [ν], ae_dirac_eq]
+    simp
+  exact (measurePreserving_eval ν m).quasiMeasurePreserving.ae hDirac
+
+/-- 前進に独立な優先度標本を使うと、深度の対数和の期待値は下がらない。 -/
+theorem expected_logOneAddDepths_le_independent
+    {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (m : smp.Man) (x : ℝ) :
+    let μ := revealPriorityMeasureWithFixed m x
+    μ[fun U => Cone.logOneAddDepths D U U m] ≤
+    (μ.prod μ)[fun uv : RevealPriority smp × RevealPriority smp =>
+      Cone.logOneAddDepths D uv.1 uv.2 m] := by
+  let μ := revealPriorityMeasureWithFixed m x
+  let score (S : Finset smp.Man) (uv : RevealPriority smp × RevealPriority smp) :=
+    Cone.logOneAddDepths D uv.1 (uv.1.resampleOn S uv.2) m
+  have hComparison (S : Finset smp.Man) (hmS : m ∉ S) :
+      (∫ uv, score ∅ uv ∂(μ.prod μ)) ≤ (∫ uv, score S uv ∂(μ.prod μ)) := by
+    induction S using Finset.induction_on with
+    | empty => exact le_rfl
+    | insert v S hv ih =>
+      have hmS' : m ∉ S := fun hm => hmS (Finset.mem_insert_of_mem hm)
+      have hvm : v ≠ m := by
+        intro h
+        subst v
+        exact hmS (Finset.mem_insert_self m S)
+      exact (ih hmS').trans (expected_logOneAddDepths_le_resampleWitness D m x S v hv hvm)
+  have hStart :
+      (∫ uv, score ∅ uv ∂(μ.prod μ)) = ∫ U, Cone.logOneAddDepths D U U m ∂μ := by
+    calc
+      _ = ∫ uv : RevealPriority smp × RevealPriority smp,
+          Cone.logOneAddDepths D uv.1 uv.1 m ∂(μ.prod μ) := by
+        apply integral_congr_ae
+        refine Filter.Eventually.of_forall fun uv => ?_
+        have hEmpty : uv.1.resampleOn ∅ uv.2 = uv.1 := by
+          funext v
+          simp [RevealPriority.resampleOn]
+        simp only [score, hEmpty]
+      _ = _ := by
+        rw [integral_fun_fst (fun U : RevealPriority smp => Cone.logOneAddDepths D U U m)]
+        simp [Measure.real_def]
+  let allOther := (Finset.univ : Finset smp.Man).erase m
+  have hFinish :
+      (∫ uv, score allOther uv ∂(μ.prod μ)) =
+        ∫ uv : RevealPriority smp × RevealPriority smp, Cone.logOneAddDepths D uv.1 uv.2 m
+          ∂(μ.prod μ) := by
+    have hFirst : ∀ᵐ uv ∂μ.prod μ, uv.1 m = x :=
+      Measure.quasiMeasurePreserving_fst.ae (ae_eq_revealPriorityWithFixed m x)
+    have hSecond : ∀ᵐ uv ∂μ.prod μ, uv.2 m = x :=
+      Measure.quasiMeasurePreserving_snd.ae (ae_eq_revealPriorityWithFixed m x)
+    apply integral_congr_ae
+    filter_upwards [hFirst, hSecond] with uv hU hV
+    have hAll : uv.1.resampleOn allOther uv.2 = uv.2 := by
+      funext w
+      by_cases hw : w = m
+      · subst w
+        simp [RevealPriority.resampleOn, allOther, hU, hV]
+      · simp [RevealPriority.resampleOn, allOther, hw]
+    simp only [score, hAll]
+  exact hStart.symm.le.trans ((hComparison allOther (Finset.notMem_erase m _)).trans hFinish.le)
+
 end StableMatchingBounds
