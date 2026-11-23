@@ -49,4 +49,33 @@ theorem IsOutwardSequence.containsMan_iff_partnerPermutation_ne
   rw [hChanged, ne_comm, ← partnerOfMan_partnerPermutation M N m]
   exact M.matching.equiv.injective.ne_iff
 
+/-- 1回転の実行による相手の置換は、参加する男性全体の上で単一サイクルをなす。 -/
+theorem IsOutwardSequence.partnerPermutation_isCycleOn
+    {n : ℕ} {smp : SMP n} {dir : OutwardDirection} {M N : smp.StableMatching}
+    {ρ : Rotation smp} (h : IsOutwardSequence dir M [ρ] N) :
+    (partnerPermutation M N).IsCycleOn {m | ρ.ContainsMan m} := by
+  have sameParticipants (τ : Rotation.ExposedRotation smp) :
+      {m | τ.toRotation.ContainsMan m} = {m | τ.ContainsMan m} := by
+    ext m
+    change (∃ w, τ.toSMEdge.IsChangedPair m w) ↔ τ.ContainsMan m
+    simp only [τ.toSMEdge_isChangedPair_iff, Rotation.IsRotationPair,
+      Rotation.ExposedRotation.ContainsMan]
+    exact ⟨fun ⟨w, i, hi, _⟩ => ⟨i, hi.symm⟩, fun ⟨i, hi⟩ => ⟨τ.woman i, i, hi.symm, rfl⟩⟩
+  have eq_of_nil {dir : OutwardDirection} {A B : smp.StableMatching}
+      (h : IsOutwardSequence dir A [] B) : A = B := by
+    cases dir <;> cases h <;> rfl
+  cases dir with
+  | forward =>
+    cases h with
+    | cons τ hNil =>
+      obtain rfl := eq_of_nil (dir := .forward) hNil
+      rw [sameParticipants τ]
+      exact τ.eliminate_partnerPermutation_isCycleOn
+  | backward =>
+    cases h with
+    | cons τ hNil =>
+      obtain rfl := eq_of_nil (dir := .backward) hNil
+      rw [sameParticipants τ]
+      exact τ.eliminate_partnerPermutation_isCycleOn.inv
+
 end StableMatchingBounds

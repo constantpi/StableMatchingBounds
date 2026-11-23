@@ -36,3 +36,4 @@ import StableMatchingBounds.BasicSavings.Bound
 import StableMatchingBounds.LocalCharging.Credit
 import StableMatchingBounds.Numerics.CreditBudgets
 import StableMatchingBounds.LocalCharging.AvailableSavings
+import StableMatchingBounds.LocalCharging.FourPerson.Minimal
