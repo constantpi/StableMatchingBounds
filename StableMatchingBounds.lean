@@ -27,3 +27,4 @@ import StableMatchingBounds.BasicSavings.PartnerPermutation
 import StableMatchingBounds.BasicSavings.ThreePerson
 import StableMatchingBounds.BasicSavings.Simple
 import StableMatchingBounds.BasicSavings.Image
+import StableMatchingBounds.BasicSavings.BasicCredit
