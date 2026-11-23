@@ -6,18 +6,21 @@ open StableMatching StableMatching.SMP MeasureTheory ProbabilityTheory
 
 namespace StableMatchingBounds
 
+-- 原稿: Independence by separating shared witnesses（証明中）
 /-- `S` に属する男性の優先度を `V` から取り、残りを `U` から取る。 -/
 def RevealPriority.resampleOn {n : ℕ} {smp : SMP n}
     (U : RevealPriority smp) (S : Finset smp.Man) (V : RevealPriority smp) :
     RevealPriority smp :=
   fun v => if v ∈ S then V v else U v
 
+-- 原稿: lem:geometric-tail-benchmark（比較する対数）
 /-- 後退に `U`、前進に `V` を使ったときの `log (1 + L + R)`。 -/
 noncomputable def Cone.logOneAddDepths {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (U V : RevealPriority smp) (m : smp.Man) : ℝ :=
   Real.log (1 + (Cone.maxUnrevealedDepth D .backward U m : ℝ) +
     (Cone.maxUnrevealedDepth D .forward V m : ℝ))
 
+-- 原稿: Separating a shared witness（証明中の深度の単調性）
 /-- `m` より後に公開される男性が増えると、最大未公開深度は小さくならない。 -/
 theorem Cone.maxUnrevealedDepth_le_of_revealedBefore
     {n : ℕ} {smp : SMP n}
@@ -144,6 +147,7 @@ private theorem measurable_resampleOn {n : ℕ} {smp : SMP n} (S : Finset smp.Ma
   · simpa only [RevealPriority.resampleOn, if_neg hw] using
       (measurable_pi_apply w).comp (measurable_fst (β := RevealPriority smp))
 
+-- 原稿: Separating a shared witness（証明中の対数不等式）
 /-- 後退・前進の深度が同時に増える組より、増減が逆の組の対数和が大きい。 -/
 private theorem logDepth_cross_le {l₀ l₁ r₀ r₁ : ℕ}
     (hl : l₀ ≤ l₁) (hr : r₀ ≤ r₁) :
@@ -205,6 +209,7 @@ private theorem exists_measurePreserving_swapPriorityAt
       exact ⟨rfl, rfl⟩
     · simp [exchange, hw]
 
+-- 原稿: Separating a shared witness
 /-- 前進側で証人1人の優先度を独立な標本から取り直すと、対数の期待値は下がらない。 -/
 theorem expected_logOneAddDepths_le_resampleWitness
     {n : ℕ} {smp : SMP n}
@@ -305,6 +310,7 @@ private theorem ae_eq_revealPriorityWithFixed
     simp
   exact (measurePreserving_eval ν m).quasiMeasurePreserving.ae hDirac
 
+-- 原稿: Independence by separating shared witnesses
 /-- 前進に独立な優先度標本を使うと、深度の対数和の期待値は下がらない。 -/
 theorem expected_logOneAddDepths_le_independent
     {n : ℕ} {smp : SMP n}

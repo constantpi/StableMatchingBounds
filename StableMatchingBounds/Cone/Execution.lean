@@ -5,6 +5,7 @@ open StableMatching StableMatching.SMP
 
 namespace StableMatchingBounds
 
+-- 原稿: Executing downsets in outward orders
 /-- `rs` が指定した方向で `M` から `N` へ進む合法な実行列であること。 -/
 def IsOutwardSequence {n : ℕ} {smp : SMP n} (dir : OutwardDirection)
     (M : smp.StableMatching) (rs : List (Rotation smp))
@@ -13,6 +14,7 @@ def IsOutwardSequence {n : ℕ} {smp : SMP n} (dir : OutwardDirection)
   | .forward => Rotation.IsEliminationSequence M rs N
   | .backward => Rotation.IsUndoSequence M rs N
 
+-- 原稿: Executing downsets in outward orders
 /-- cone の線形拡張は、その方向で実行後の下方閉集合までの合法な列を与える。 -/
 theorem Cone.isOutwardSequence_of_linearExtension
     {n : ℕ} {smp : SMP n} {D : LowerSet (Rotation smp)}
@@ -71,6 +73,7 @@ theorem Cone.isOutwardSequence_of_linearExtension
       K.targetLowerSet D _ hSubset hDifference hReverseOrder
     simpa only [List.reverse_reverse] using hElimination.reverse_isUndoSequence
 
+-- 原稿: Support size（証明中の相手集合の保存則の一般化）
 /-- 実行に参加する男性をすべて含む集合では、相手の集合が保存される。 -/
 theorem IsOutwardSequence.image_partnerOfMan_eq {n : ℕ} {smp : SMP n}
     {dir : OutwardDirection} {M N : smp.StableMatching} {rs : List (Rotation smp)}
@@ -81,6 +84,7 @@ theorem IsOutwardSequence.image_partnerOfMan_eq {n : ℕ} {smp : SMP n}
   · exact Rotation.IsEliminationSequence.image_partnerOfMan_eq h S hS
   · exact Rotation.IsUndoSequence.image_partnerOfMan_eq h S hS
 
+-- 原稿: Non-revisiting property
 /-- 同じ方向の実行中に別れた相手とは、その後の実行で再び組まない。 -/
 theorem IsOutwardSequence.partnerOfMan_ne_of_changed {n : ℕ} {smp : SMP n}
     {dir : OutwardDirection} {M N P : smp.StableMatching} {rs ts : List (Rotation smp)}
@@ -120,6 +124,7 @@ theorem Cone.exists_linearExtension {n : ℕ} {smp : SMP n}
     have hba' : (show Rotations from b) ≤ (show Rotations from a) := hba
     exact (not_le_of_gt hab) ((toLinearExtension (α := Rotations)).monotone hba')
 
+-- 原稿: Support size（証明中）
 /-- cone の実行前後で、support に属する男性たちの相手集合は一致する。 -/
 theorem Cone.image_partnerOfMan_support_eq {n : ℕ} {smp : SMP n}
     {D : LowerSet (Rotation smp)} {dir : OutwardDirection} (K : Cone D dir) :

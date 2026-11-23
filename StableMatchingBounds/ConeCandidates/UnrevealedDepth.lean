@@ -5,6 +5,7 @@ open StableMatching StableMatching.SMP
 
 namespace StableMatchingBounds
 
+-- 原稿: Maximum unrevealed depth
 /-- 深さ `k` の support が存在し、その証人の境界はすべて `m` より後に公開される。 -/
 def Cone.IsUnrevealedAtDepth {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection)
@@ -12,6 +13,7 @@ def Cone.IsUnrevealedAtDepth {n : ℕ} {smp : SMP n}
   ∃ S : Set smp.Man, Cone.kthSupport D dir m k = some S ∧
     ∀ v ∈ S \ {m}, U.RevealedBefore m v
 
+-- 原稿: Maximum unrevealed depth
 /-- 指定方向で、証人がまだ公開されていない最大の深さ。 -/
 noncomputable def Cone.maxUnrevealedDepth {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection)
@@ -23,6 +25,7 @@ noncomputable def Cone.maxUnrevealedDepth {n : ℕ} {smp : SMP n}
     refine ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (Nat.zero_lt_succ _), ?_⟩⟩
     exact ⟨{m}, rfl, fun _ h => (h.2 h.1).elim⟩)
 
+-- 原稿: lem:geometric-distribution（証明中）
 /-- 未公開深度の条件を満たす添字は、最大未公開深度以下の添字に一致する。 -/
 theorem Cone.isUnrevealedAtDepth_iff_le_maxUnrevealedDepth {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection)

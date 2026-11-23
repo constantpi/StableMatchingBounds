@@ -8,6 +8,7 @@ open scoped BigOperators
 
 namespace StableMatchingBounds
 
+-- 原稿: thm:geometric-benchmark（証明中の固定した下方閉集合での上界）
 /-- 固定した下方閉集合と男性について、候補数の対数の期待値を幾何分布の基準値で抑える。 -/
 theorem expected_log_candidateCount_le_geometricBenchmarkC0
     {n : ℕ} {smp : SMP n}
@@ -51,6 +52,7 @@ theorem expected_log_candidateCount_le_geometricBenchmarkC0
   exact (integral_mono_ae (g := score) (integrable_log_candidateCount D m) hScore hCandidate).trans
     hScoreBound
 
+-- 原稿: thm:geometric-benchmark（証明中の対数上界）
 /-- 安定マッチング数の対数は、男性の人数と幾何分布の基準値の積以下である。 -/
 theorem log_card_stableMatching_le_mul_geometricBenchmarkC0
     {n : ℕ} (smp : SMP n) :
@@ -81,6 +83,7 @@ theorem log_card_stableMatching_le_mul_geometricBenchmarkC0
     _ ≤ ∑ _m : smp.Man, geometricBenchmarkC0 := Finset.sum_le_sum (fun m _ => hAverage m)
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, SMP.card_man, nsmul_eq_mul]
 
+-- 原稿: thm:geometric-benchmark
 /-- 男性が少なくとも一人いるとき、安定マッチング数は 3.332 の n 乗より小さい。 -/
 theorem card_stableMatching_lt_pow_3332
     {n : ℕ} (smp : SMP n) (hn : 0 < n) :
@@ -92,6 +95,7 @@ theorem card_stableMatching_lt_pow_3332
   exact (log_card_stableMatching_le_mul_geometricBenchmarkC0 smp).trans_lt
     (mul_lt_mul_of_pos_left geometricBenchmarkC0_lt_log_3332 (Nat.cast_pos.mpr hn))
 
+-- 原稿: thm:geometric-benchmark（非狭義の上界）
 /-- 安定マッチング数は、男性が零人の場合も含めて 3.332 の n 乗以下である。 -/
 theorem card_stableMatching_le_pow_3332
     {n : ℕ} (smp : SMP n) :

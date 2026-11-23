@@ -5,6 +5,7 @@ open StableMatching StableMatching.SMP
 
 namespace StableMatchingBounds
 
+-- 原稿: Entropy bound（証明中）
 /-- 固定した公開順における、境界値の条件付きエントロピーの連鎖律。 -/
 theorem log_card_stableMatching_eq_sum_average_conditionalBoundaryEntropy
     {n : ℕ} {smp : SMP n} (U : RevealPriority smp) (hU : Function.Injective U) :
@@ -113,6 +114,7 @@ theorem log_card_stableMatching_eq_sum_average_conditionalBoundaryEntropy
     _ = avgLogSize 0 - avgLogSize count := by rw [Finset.sum_range_sub, neg_sub]
     _ = Real.log (Fintype.card smp.StableMatching : ℝ) := by rw [hAvgZero, hAvgFull, sub_zero, hCard]
 
+-- 原稿: Entropy bound（証明中の固定した公開順での上界）
 /-- 固定した公開順での候補数による、安定マッチング数の対数の上界。 -/
 theorem log_card_stableMatching_le_sum_average_log_candidateCount
     {n : ℕ} {smp : SMP n} (U : RevealPriority smp) (hU : Function.Injective U) :

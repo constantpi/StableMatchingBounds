@@ -5,6 +5,7 @@ open StableMatching StableMatching.SMP
 
 namespace StableMatchingBounds
 
+-- 原稿: Support size
 /-- 第 `k` support のサイズは少なくとも `k + 1` である。 -/
 theorem Cone.succ_le_kthSupportSize
     {n : ℕ} {smp : SMP n}

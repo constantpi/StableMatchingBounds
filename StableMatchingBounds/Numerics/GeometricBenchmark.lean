@@ -6,6 +6,7 @@ open Filter Topology Asymptotics
 
 namespace StableMatchingBounds
 
+-- 原稿: lem:C0-upper-bound（証明中の台形評価）
 /-- 対数差の項は、逆数の台形評価で上から抑えられる。 -/
 private theorem log_one_add_inv_lt_trapezoid (k : ℕ) :
     Real.log (1 + 1 / ((k : ℝ) + 1)) <
@@ -39,6 +40,7 @@ private theorem log_one_add_inv_lt_trapezoid (k : ℕ) :
   convert hLog using 2
   ring_nf
 
+-- 原稿: lem:C0-upper-bound（証明中の望遠和）
 /-- 付録Bの残差に現れる有理式は、差を足すと望遠和になる。 -/
 private theorem hasSum_geometric_remainder (N : ℕ) :
     let remainder (k : ℕ) := 1 / (2 * ((k : ℝ) + 1)) + 3 / (2 * ((k : ℝ) + 2))
@@ -78,6 +80,7 @@ private theorem hasSum_geometric_remainder (N : ℕ) :
   simpa only [sub_zero] using (tendsto_const_nhds.sub hTendsto :
     Tendsto (fun k => remainder N - remainder (k + N)) atTop (𝓝 (remainder N - 0)))
 
+-- 原稿: lem:C0-series、lem:C0-upper-bound
 /-- 数値評価に使う対数差の級数は収束し、残差は望遠和で評価できる。 -/
 private theorem hasSum_geometricBenchmark_and_remainder :
     let increment (k : ℕ) := 2 * Real.log (1 + 1 / ((k : ℝ) + 1)) / ((k : ℝ) + 3)
@@ -163,12 +166,14 @@ private theorem hasSum_geometricBenchmark_and_remainder :
   dsimp only [remainder] at h
   rwa [← add_assoc] at h
 
+-- 原稿: lem:C0-series
 /-- 部分分数分解から得られる、付録Bの対数差による級数表示。 -/
 theorem geometricBenchmarkC0_eq_tsum_log_one_add_inv :
     geometricBenchmarkC0 =
       ∑' k : ℕ, 2 * Real.log (1 + 1 / ((k : ℝ) + 1)) / ((k : ℝ) + 3) :=
   hasSum_geometricBenchmark_and_remainder.1.tsum_eq.symm
 
+-- 原稿: lem:C0-upper-bound
 /-- 最初の `N` 項と、付録Bの残差上界によって `C₀` を上から抑える。 -/
 theorem geometricBenchmarkC0_lt_partialSum_add_remainder (N : ℕ) (hN : 0 < N) :
     geometricBenchmarkC0 <
@@ -177,16 +182,19 @@ theorem geometricBenchmarkC0_lt_partialSum_add_remainder (N : ℕ) (hN : 0 < N) 
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hN.ne'
   exact hasSum_geometricBenchmark_and_remainder.2 (k + 1)
 
+-- 原稿: lem:numerical-thresholds（証明中の Q₀）
 /-- 付録Bの `Q₀`。最初の 24 項を有理数で抑え、残差の上界を加える。 -/
 def geometricBenchmarkUpperCertificate : ℚ :=
   (∑ k ∈ Finset.range 24,
     2 / ((k : ℚ) + 3) * logApproxUpper 6 (1 + 1 / ((k : ℚ) + 1))) +
     101 / 1300
 
+-- 原稿: lem:numerical-thresholds（証明中の D(b)）
 /-- 付録Bの `D(b)`。`log 2` と `log (b / 2)` の有理数下界を足す。 -/
 def logThresholdLowerCertificate (b : ℚ) : ℚ :=
   logApproxLower 6 2 + logApproxLower 6 (b / 2)
 
+-- 原稿: lem:numerical-thresholds（証明中）
 /-- `C₀` は付録Bの有理数 `Q₀` より小さい。 -/
 private theorem geometricBenchmarkC0_lt_upperCertificate :
     geometricBenchmarkC0 < (geometricBenchmarkUpperCertificate : ℝ) := by
@@ -209,6 +217,7 @@ private theorem geometricBenchmarkC0_lt_upperCertificate :
   norm_num at hSum ⊢
   linarith
 
+-- 原稿: lem:numerical-thresholds（証明中）
 /-- 付録Bの `D(b)` は、2 より大きい閾値 `b` の対数より小さい。 -/
 private theorem logThresholdLowerCertificate_lt_log (b : ℚ) (hb : 2 < b) :
     (logThresholdLowerCertificate b : ℝ) < Real.log (b : ℝ) := by
@@ -221,12 +230,14 @@ private theorem logThresholdLowerCertificate_lt_log (b : ℚ) (hb : 2 < b) :
   push_cast
   exact hLog
 
+-- 原稿: lem:numerical-thresholds（証明中の 3.332 の有理数比較）
 /-- 付録Bの 3.332 の行で使う有限和の厳密な有理数比較。 -/
 private theorem geometricBenchmark_certificate_lt :
     geometricBenchmarkUpperCertificate < logThresholdLowerCertificate (3332 / 1000) := by
   norm_num [geometricBenchmarkUpperCertificate, logThresholdLowerCertificate,
     logApproxUpper, logApproxLower, Finset.sum_range_succ]
 
+-- 原稿: lem:numerical-thresholds（第1不等式）
 /-- 幾何分布の基準値は `log 3.332` より小さい。 -/
 theorem geometricBenchmarkC0_lt_log_3332 :
     geometricBenchmarkC0 < Real.log (3.332 : ℝ) := by

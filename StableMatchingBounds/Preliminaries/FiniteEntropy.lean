@@ -9,11 +9,13 @@ open scoped ENNReal
 
 namespace StableMatchingBounds
 
+-- 原稿: §2.5
 /-- 有限な台を持つ確率質量関数の Shannon エントロピー。 -/
 noncomputable def finiteEntropy {α : Type*} (p : PMF α)
     (hFinite : p.support.Finite) : ℝ :=
   ∑ a ∈ hFinite.toFinset, Real.negMulLog (p a).toReal
 
+-- 原稿: §2.5（台の濃度による上界）
 /-- エントロピーは台の濃度の自然対数以下である。 -/
 theorem finiteEntropy_le_log_ncard_support {α : Type*} (p : PMF α)
     (hFinite : p.support.Finite) :
@@ -246,6 +248,7 @@ private theorem finiteEntropy_uniform_filter_map {α β γ : Type*}
       (fun x => Real.log (({y : α | f y = f x ∧ g y = g x} : Set α).ncard : ℝ))).symm
   simpa only [hCard, hFilterCard, hSum] using hEntropy
 
+-- 原稿: §2.5（連鎖律の一段）
 /-- 連鎖律の一段を、一様な入力の逆像の対数濃度の差として表す。 -/
 theorem average_finiteEntropy_uniformOfFintype_filter_map
     {α β γ : Type*} [Fintype α] [Nonempty α] (f : α → β) (g : α → γ)

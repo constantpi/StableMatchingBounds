@@ -4,16 +4,19 @@ open StableMatching StableMatching.SMP
 
 namespace StableMatchingBounds
 
+-- 原稿: Cones
 /-- `D` から指定した方向への cone。 -/
 abbrev Cone {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) :=
   LowerSet (OutwardRotation D dir)
 
+-- 原稿: Support
 /-- cone `K` に含まれる回転のいずれかに参加する男性全体。 -/
 def Cone.support {n : ℕ} {smp : SMP n} {D : LowerSet (Rotation smp)}
     {dir : OutwardDirection} (K : Cone D dir) : Set smp.Man :=
   {m | ∃ ρ ∈ K, ρ.toRotation.ContainsMan m}
 
+-- 原稿: Nesting of Support（support の包含の一般化）
 /-- cone の包含に沿って support も包含される。 -/
 theorem Cone.support_mono {n : ℕ} {smp : SMP n} {D : LowerSet (Rotation smp)}
     {dir : OutwardDirection} {K L : Cone D dir} (h : K ≤ L) :
@@ -25,6 +28,7 @@ def Cone.toRotationSet {n : ℕ} {smp : SMP n} {D : LowerSet (Rotation smp)}
     {dir : OutwardDirection} (K : Cone D dir) : Set (Rotation smp) :=
   OutwardRotation.toRotation '' (K : Set (OutwardRotation D dir))
 
+-- 原稿: Executing downsets in outward orders（証明中）
 /-- `K` を指定の方向に実行した後の下方閉集合。 -/
 noncomputable def Cone.targetLowerSet {n : ℕ} {smp : SMP n}
     {D : LowerSet (Rotation smp)} {dir : OutwardDirection}

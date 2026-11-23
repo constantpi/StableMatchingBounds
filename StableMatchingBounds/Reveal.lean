@@ -4,14 +4,17 @@ open StableMatching StableMatching.SMP
 
 namespace StableMatchingBounds
 
+-- 原稿: §3.1
 /-- 各男性に割り当てる reveal の優先度。値が小さい男性から公開する。 -/
 abbrev RevealPriority {n : ℕ} (smp : SMP n) := smp.Man → ℝ
 
+-- 原稿: §3.1
 /-- 優先度 `U` に従って、男性 `v` の境界が男性 `m` の境界より先に公開される。 -/
 def RevealPriority.RevealedBefore {n : ℕ} {smp : SMP n}
     (U : RevealPriority smp) (v m : smp.Man) : Prop :=
   U v < U m
 
+-- 原稿: §3.1
 /-- `m` より先に公開された境界と整合する、`m` の境界の候補値。 -/
 def candidateBoundaries {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) : Set ℕ :=
@@ -19,6 +22,7 @@ def candidateBoundaries {n : ℕ} {smp : SMP n}
     boundaryVector E m = t ∧
       ∀ v : smp.Man, U.RevealedBefore v m → boundaryVector E v = boundaryVector D v}
 
+-- 原稿: §3.1
 /-- 原稿の `N_m(D, U)`。 -/
 noncomputable def candidateCount {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) : ℕ :=
@@ -40,6 +44,7 @@ theorem candidateCount_pos {n : ℕ} {smp : SMP n}
     exact ⟨E, hBoundary⟩
   exact (Set.ncard_pos hFinite).mpr ⟨boundaryVector D m, boundary_mem_candidateBoundaries D U m⟩
 
+-- 原稿: §3.1
 /-- 男性 `m` の境界を公開する直前までに公開された境界。 -/
 noncomputable def revealHistory {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) :

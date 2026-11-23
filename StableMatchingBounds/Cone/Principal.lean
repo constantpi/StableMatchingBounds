@@ -6,17 +6,20 @@ open StableMatching StableMatching.SMP
 
 namespace StableMatchingBounds
 
+-- 原稿: Cones
 /-- 回転 `ρ` 自身と、その方向で `ρ` より前に実行すべき回転からなる主コーン。 -/
 noncomputable def Cone.principal {n : ℕ} {smp : SMP n}
     {D : LowerSet (Rotation smp)} {dir : OutwardDirection}
     (ρ : OutwardRotation D dir) : Cone D dir :=
   LowerSet.Iic ρ
 
+-- 原稿: Cones（指定方向の m-chain）
 /-- 指定方向にある、男性 `m` を含む回転の型。 -/
 abbrev OutwardRotation.ManChain {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) :=
   {ρ : OutwardRotation D dir // ρ.toRotation.ContainsMan m}
 
+-- 原稿: Uniqueness of rotations and m-chains (ii)（外向き順序への制限）
 /-- 同じ男性を含む回転は外向き順序で比較可能である。 -/
 instance OutwardRotation.manChainIsTotal {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) :
@@ -51,6 +54,7 @@ theorem OutwardRotation.manChainList_sorted_lt {n : ℕ} {smp : SMP n}
   exact (Finset.sort_sorted (· ≤ ·) Finset.univ).lt_of_le
     (Finset.sort_nodup (· ≤ ·) Finset.univ)
 
+-- 原稿: Cones
 /-- 外向き順序で男性 `m` を含む第 `k` 回転。添字は `1` 始まり。 -/
 noncomputable def OutwardRotation.kthForMan {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) :
@@ -79,12 +83,14 @@ theorem OutwardRotation.kthForMan_lt_of_lt {n : ℕ} {smp : SMP n}
       exact (OutwardRotation.manChainList_sorted_lt D dir m).rel_get_of_lt
         (a := ⟨i, hi⟩) (b := ⟨j, hj⟩) (Nat.lt_of_succ_lt_succ hij)
 
+-- 原稿: Cones
 /-- 男性 `m` の第 `k` 回転が生成する主コーン。 -/
 noncomputable def Cone.kthPrincipal {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) (k : ℕ) :
     Option (Cone D dir) :=
   (OutwardRotation.kthForMan D dir m k).map (fun ρ => Cone.principal ρ.val)
 
+-- 原稿: Nesting of Support
 /-- 両方が定義されていれば、先の添字の主コーンは後の添字の主コーンに含まれる。 -/
 theorem Cone.kthPrincipal_le_of_le {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man)
@@ -103,6 +109,7 @@ theorem Cone.kthPrincipal_le_of_le {n : ℕ} {smp : SMP n}
     cases hσ
     exact le_rfl
 
+-- 原稿: Support size（証明中）
 /-- 第 `k` 主コーンに含まれる `m` の回転は、ちょうど `k` 個である。 -/
 theorem Cone.ncard_manChain_kthPrincipal
     {n : ℕ} {smp : SMP n}
@@ -147,6 +154,7 @@ theorem Cone.ncard_manChain_kthPrincipal
     simpa only [Nat.card_coe_set_eq, Nat.card_fin] using
       Nat.card_congr (Equiv.ofInjective first hFirst.injective).symm
 
+-- 原稿: Support
 /-- 第 `k` 主コーンの support。`k = 0` では `{m}` とする。 -/
 noncomputable def Cone.kthSupport {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) :
@@ -154,6 +162,7 @@ noncomputable def Cone.kthSupport {n : ℕ} {smp : SMP n}
   | 0 => some {m}
   | k + 1 => (Cone.kthPrincipal D dir m (k + 1)).map Cone.support
 
+-- 原稿: Support
 /-- 第 `k` support のサイズ。support が未定義なら無限大とする。 -/
 noncomputable def Cone.kthSupportSize {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man)
@@ -162,6 +171,7 @@ noncomputable def Cone.kthSupportSize {n : ℕ} {smp : SMP n}
   | some S => S.encard
   | none => ⊤
 
+-- 原稿: Nesting of Support
 /-- 両方が定義されていれば、先の添字の support は後の添字の support に含まれる。 -/
 theorem Cone.kthSupport_subset_of_le {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man)
@@ -195,6 +205,7 @@ theorem Cone.kthSupport_subset_of_le {n : ℕ} {smp : SMP n}
       obtain ⟨L, hL, rfl⟩ := Option.map_eq_some_iff.mp hT
       exact Cone.support_mono (Cone.kthPrincipal_le_of_le D dir m hij hK hL)
 
+-- 原稿: Nesting of Support
 /-- support のサイズは、未定義を無限大として、添字について単調である。 -/
 theorem Cone.kthSupportSize_mono {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) :

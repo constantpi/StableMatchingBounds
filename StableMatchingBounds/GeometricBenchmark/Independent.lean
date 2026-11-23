@@ -10,6 +10,7 @@ open scoped ENNReal
 
 namespace StableMatchingBounds
 
+-- 原稿: lem:geometric-expectation（証明中の固定した優先度での期待値）
 /-- 成功確率 `x` を固定したときの `log (1 + G₁ + G₂)` の期待値。 -/
 noncomputable def geometricLogExpectation (x : ℝ) : ℝ :=
   if hx : x ∈ Set.Ioo (0 : ℝ) 1 then
@@ -17,10 +18,12 @@ noncomputable def geometricLogExpectation (x : ℝ) : ℝ :=
     (μ.prod μ)[fun g : ℕ × ℕ => Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ))]
   else 0
 
+-- 原稿: lem:geometric-expectation（証明末尾の C₀ の定義）
 /-- 原稿の幾何分布ベンチマーク `C₀`。 -/
 noncomputable def geometricBenchmarkC0 : ℝ :=
   ∑' k : ℕ, 2 * Real.log (k + 1 : ℝ) / ((k + 2 : ℝ) * (k + 3 : ℝ))
 
+-- 原稿: §3.4（独立な場合の幾何分布の確率質量）
 /-- 幾何分布における失敗回数 `k` の確率質量。 -/
 private theorem geometricMeasure_singleton {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) (k : ℕ) :
@@ -28,6 +31,7 @@ private theorem geometricMeasure_singleton {x : ℝ}
   rw [geometricMeasure, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton k)]
   rfl
 
+-- 原稿: §3.4（独立な場合の幾何分布の裾確率）
 /-- 幾何分布で失敗回数が `k` 以上になる確率。 -/
 theorem geometricMeasure_Ici {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) (k : ℕ) :
@@ -50,6 +54,7 @@ theorem geometricMeasure_Ici {x : ℝ}
   simp_rw [hShift]
   rw [ENNReal.tsum_mul_left, pmf.hasSum_coe_one.tsum_eq, mul_one]
 
+-- 原稿: lem:geometric-expectation（証明中）
 /-- 二つの独立な幾何分布について、1 と両方の失敗回数の和の確率質量。 -/
 theorem geometricMeasure_prod_one_add_sum_eq {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) (j : ℕ) (hj : 0 < j) :
@@ -159,6 +164,7 @@ private theorem lintegral_logOneAddGeometric_eq_tsum {x : ℝ}
   dsimp [value]
   ring
 
+-- 原稿: lem:geometric-expectation（証明中）
 /-- 固定した成功確率の下での対数の期待値を、失敗回数の和で展開する。 -/
 theorem geometricLogExpectation_eq_tsum {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
@@ -172,6 +178,7 @@ theorem geometricLogExpectation_eq_tsum {x : ℝ}
     ENNReal.tsum_toReal_eq (fun _ => ENNReal.ofReal_ne_top)]
   exact tsum_congr fun k => ENNReal.toReal_ofReal (geometricLog_term_nonneg hx k)
 
+-- 原稿: lem:geometric-expectation（証明中）
 /-- 確率質量の各項を平均する際に現れる多項式の積分。 -/
 private theorem integral_geometric_weight (k : ℕ) :
     (∫ x in Set.Icc (0 : ℝ) 1, x ^ 2 * (1 - x) ^ k) =
@@ -272,6 +279,7 @@ private theorem summable_geometricLog_terms {x : ℝ} (hx : x ∈ Set.Ioo (0 : �
     _ ≤ j * 1 * q ^ k * j := by gcongr
     _ = j ^ 2 * q ^ k := by ring
 
+-- 原稿: lem:geometric-tail-benchmark（証明末尾の期待値の有限性）
 /-- 固定した成功確率で、独立な二つの幾何分布から得た対数は可積分である。 -/
 theorem integrable_logOneAddGeometric {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
@@ -285,6 +293,7 @@ theorem integrable_logOneAddGeometric {x : ℝ}
   rw [lintegral_logOneAddGeometric_eq_tsum hx]
   exact (summable_geometricLog_terms hx).tsum_ofReal_lt_top
 
+-- 原稿: lem:geometric-expectation（証明中の平均化）
 /-- 優先度についての平均は可積分で、原稿の収束級数に等しい。 -/
 private theorem geometricLogExpectation_integrable_and_average :
     Integrable geometricLogExpectation ((volume : Measure ℝ).restrict (Set.Icc 0 1)) ∧
@@ -359,6 +368,7 @@ theorem integrable_geometricLogExpectation :
     Integrable geometricLogExpectation ((volume : Measure ℝ).restrict (Set.Icc 0 1)) :=
   geometricLogExpectation_integrable_and_average.1
 
+-- 原稿: lem:geometric-expectation（証明中）
 /-- 成功確率の一様平均は原稿の `C₀` に等しい。 -/
 theorem average_geometricLogExpectation_eq_geometricBenchmarkC0 :
     ((volume : Measure ℝ).restrict (Set.Icc 0 1))[geometricLogExpectation] =

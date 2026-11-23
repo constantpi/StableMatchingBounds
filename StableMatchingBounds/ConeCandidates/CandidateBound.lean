@@ -5,6 +5,7 @@ open StableMatching StableMatching.SMP
 
 namespace StableMatchingBounds
 
+-- 原稿: Candidate bound via cones
 /-- 前進と後退の最大未公開深度で、境界の候補数を抑える。 -/
 theorem candidateCount_le_one_add_maxUnrevealedDepth
     {n : ℕ} {smp : SMP n}

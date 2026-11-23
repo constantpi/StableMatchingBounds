@@ -6,6 +6,7 @@ open StableMatching StableMatching.SMP
 
 namespace StableMatchingBounds
 
+-- 原稿: Entropy bound（証明中）
 /-- 公開履歴で条件づけたときの男性 `m` の境界値の分布。 -/
 noncomputable def conditionalBoundaryDistribution {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) :
@@ -16,6 +17,7 @@ noncomputable def conditionalBoundaryDistribution {n : ℕ} {smp : SMP n}
       ⟨D, rfl, PMF.mem_support_uniformOfFintype D⟩).map
         (fun E => boundaryVector E m)
 
+-- 原稿: Entropy bound（証明中）
 /-- 条件付き分布の台は、公開履歴と整合する候補値の集合に等しい。 -/
 theorem support_conditionalBoundaryDistribution {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) :
@@ -23,6 +25,7 @@ theorem support_conditionalBoundaryDistribution {n : ℕ} {smp : SMP n}
   rw [candidateBoundaries_eq_image_of_revealHistory]
   simp [conditionalBoundaryDistribution, PMF.support_map, PMF.support_filter]
 
+-- 原稿: Entropy bound（証明中）
 /-- 観測された公開履歴の下での男性 `m` の境界値のエントロピー。 -/
 noncomputable def conditionalBoundaryEntropy {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) : ℝ :=
@@ -30,6 +33,7 @@ noncomputable def conditionalBoundaryEntropy {n : ℕ} {smp : SMP n}
     rw [support_conditionalBoundaryDistribution]
     exact Set.finite_of_ncard_pos (candidateCount_pos D U m))
 
+-- 原稿: Entropy bound（証明中）
 /-- 各公開履歴における境界値のエントロピーは、候補数の自然対数以下である。 -/
 theorem conditionalBoundaryEntropy_le_log_candidateCount {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (U : RevealPriority smp) (m : smp.Man) :
@@ -40,11 +44,13 @@ theorem conditionalBoundaryEntropy_le_log_candidateCount {n : ℕ} {smp : SMP n}
   simpa only [conditionalBoundaryEntropy, support_conditionalBoundaryDistribution, candidateCount]
     using finiteEntropy_le_log_ncard_support (conditionalBoundaryDistribution D U m) hFinite
 
+-- 原稿: Entropy bound（下方閉集合についての一様平均）
 /-- 下方閉集合を一様に選んだときの `f` の平均。 -/
 noncomputable def averageOverDownsets {n : ℕ} {smp : SMP n}
     (f : LowerSet (Rotation smp) → ℝ) : ℝ :=
   (∑ D, f D) / (Fintype.card (LowerSet (Rotation smp)) : ℝ)
 
+-- 原稿: Entropy bound（証明中）
 /-- 男性 `m` の条件付きエントロピーの平均は、候補数の対数の平均以下である。 -/
 theorem average_conditionalBoundaryEntropy_le_average_log_candidateCount
     {n : ℕ} {smp : SMP n} (U : RevealPriority smp) (m : smp.Man) :

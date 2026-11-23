@@ -10,6 +10,7 @@ open scoped BigOperators
 
 namespace StableMatchingBounds
 
+-- 原稿: §3.1
 /-- 各男性の優先度を独立に `[0, 1]` 上で一様に選ぶ分布。 -/
 noncomputable def revealPriorityMeasure {n : ℕ} (smp : SMP n) :
     Measure (RevealPriority smp) :=
@@ -29,6 +30,7 @@ instance isProbabilityMeasure_revealPriorityMeasure {n : ℕ} (smp : SMP n) :
   unfold revealPriorityMeasure
   infer_instance
 
+-- 原稿: §3.4（固定した優先度のもとでの分布）
 /-- 男性 `m` の優先度を `x` に固定し、他の優先度を独立一様に選ぶ分布。 -/
 noncomputable def revealPriorityMeasureWithFixed {n : ℕ} {smp : SMP n}
     (m : smp.Man) (x : ℝ) : Measure (RevealPriority smp) := by
@@ -133,6 +135,7 @@ theorem integrable_expected_revealPriorityMeasureWithFixed
       ((volume : Measure ℝ).restrict (Set.Icc 0 1)) :=
   (revealPriorityMeasureWithFixed_integrable_and_integral m hf).1
 
+-- 原稿: thm:geometric-benchmark（証明中の優先度についての平均化）
 /-- 全優先度の期待値は、1座標を固定した期待値の一様平均に等しい。 -/
 theorem integral_revealPriorityMeasure_eq_integral_withFixed
     {n : ℕ} {smp : SMP n} (m : smp.Man)
@@ -143,6 +146,7 @@ theorem integral_revealPriorityMeasure_eq_integral_withFixed
         (revealPriorityMeasureWithFixed m x)[f]] :=
   (revealPriorityMeasureWithFixed_integrable_and_integral m hf).2
 
+-- 原稿: §3.1（各優先度の一様分布）
 /-- 任意の男性の優先度は単位区間上の一様分布に従う。 -/
 theorem measurePreserving_revealPriority_eval {n : ℕ} (smp : SMP n) (m : smp.Man) :
     MeasurePreserving (fun U : RevealPriority smp => U m)
@@ -150,6 +154,7 @@ theorem measurePreserving_revealPriority_eval {n : ℕ} (smp : SMP n) (m : smp.M
   letI := unitInterval_isProbabilityMeasure
   exact measurePreserving_eval (fun _ : smp.Man => (volume : Measure ℝ).restrict (Set.Icc 0 1)) m
 
+-- 原稿: §3.1（優先度の独立性）
 /-- 男性ごとの優先度は互いに独立である。 -/
 theorem iIndepFun_revealPriority {n : ℕ} (smp : SMP n) :
     iIndepFun (fun (m : smp.Man) (U : RevealPriority smp) => U m)
@@ -158,6 +163,7 @@ theorem iIndepFun_revealPriority {n : ℕ} (smp : SMP n) :
   exact iIndepFun_pi (μ := fun _ : smp.Man => (volume : Measure ℝ).restrict (Set.Icc 0 1))
     (X := fun _ => id) (fun _ => aemeasurable_id)
 
+-- 原稿: §3.1（優先度が相異なる確率 1 の事象）
 /-- 独立一様な優先度は確率 1 で単射である。 -/
 theorem ae_injective_revealPriority {n : ℕ} (smp : SMP n) :
     ∀ᵐ U ∂(revealPriorityMeasure smp), Function.Injective U := by

@@ -2,17 +2,20 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 namespace StableMatchingBounds
 
+-- 原稿: lem:log-approximation（下界）
 /-- 対数の奇数次の級数を p 項で打ち切った有理数下界。 -/
 def logApproxLower (p : ℕ) (z : ℚ) : ℚ :=
   let u := (z - 1) / (z + 1)
   2 * ∑ r ∈ Finset.range p, u ^ (2 * r + 1) / (2 * (r : ℚ) + 1)
 
+-- 原稿: lem:log-approximation（上界）
 /-- 打ち切った対数の級数に、残りの項の有理数上界を加える。 -/
 def logApproxUpper (p : ℕ) (z : ℚ) : ℚ :=
   let u := (z - 1) / (z + 1)
   logApproxLower p z +
     2 * u ^ (2 * p + 1) / ((2 * (p : ℚ) + 1) * (1 - u ^ 2))
 
+-- 原稿: lem:log-approximation
 /-- 1 より大きい有理数の対数は、二つの近似値の間にある。 -/
 theorem logApprox_bounds (p : ℕ) (z : ℚ) (hz : 1 < z) :
     (logApproxLower p z : ℝ) < Real.log (z : ℝ) ∧

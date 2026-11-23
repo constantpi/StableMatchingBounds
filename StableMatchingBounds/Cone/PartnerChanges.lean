@@ -5,6 +5,7 @@ open StableMatching StableMatching.SMP
 
 namespace StableMatchingBounds
 
+-- 原稿: Partner Changes
 /-- `D` から `E` への、指定方向での男性 `m` の境界差。 -/
 noncomputable def OutwardDirection.boundaryGap {n : ℕ} {smp : SMP n}
     (dir : OutwardDirection) (D E : LowerSet (Rotation smp))
@@ -13,6 +14,7 @@ noncomputable def OutwardDirection.boundaryGap {n : ℕ} {smp : SMP n}
   | .forward => boundary E m - boundary D m
   | .backward => boundary D m - boundary E m
 
+-- 原稿: Partner Changes（証明中）
 /-- 境界差が `k` 以上なら、第 `k` 回転は前進で `E` に入り、後退で `E` から外れる。 -/
 theorem OutwardRotation.exists_kthForMan_of_boundary_gap
     {n : ℕ} {smp : SMP n}
@@ -107,6 +109,7 @@ theorem OutwardRotation.exists_kthForMan_of_boundary_gap
         (countOfGap .backward A D E hGap lift (fun _ => rfl))
       exact ⟨ρ, hρ, hρE⟩
 
+-- 原稿: Partner Changes
 /-- 指定方向に `k` 以上境界が動くと、第 `k` support の各男性の相手が変わる。 -/
 theorem Cone.partnerOfMan_ne_of_boundary_gap
     {n : ℕ} {smp : SMP n}

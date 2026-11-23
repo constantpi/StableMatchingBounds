@@ -5,11 +5,13 @@ open StableMatching StableMatching.SMP
 
 namespace StableMatchingBounds
 
+-- 原稿: Boundary of a downset
 /-- 下方閉集合 `D` の男性 `m` における境界。 -/
 noncomputable def boundary {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (m : smp.Man) : ℕ :=
   ((D : Set (Rotation smp)) ∩ Rotation.manChain m).ncard
 
+-- 原稿: Boundary–partner correspondence
 /-- 境界が小さいことと、男性が対応する相手を厳密に好むことは同値。 -/
 theorem boundary_lt_iff_prefers {n : ℕ} {smp : SMP n}
     (D E : LowerSet (Rotation smp)) (m : smp.Man) :
@@ -78,6 +80,7 @@ theorem boundary_lt_iff_prefers {n : ℕ} {smp : SMP n}
       ((m.prefersOrEqual_iff_not_prefers (partner E) (partner D)).mp
         (compareOfCutSubset E D hED).2)
 
+-- 原稿: Boundary–partner correspondence
 /-- 境界が等しいことと、対応する相手が等しいことは同値。 -/
 theorem boundary_eq_iff_partnerOfMan_eq {n : ℕ} {smp : SMP n}
     (D E : LowerSet (Rotation smp)) (m : smp.Man) :
@@ -103,11 +106,13 @@ theorem boundary_eq_iff_partnerOfMan_eq {n : ℕ} {smp : SMP n}
       rw [hPartner] at hPref
       exact m.prefers_irrefl _ hPref
 
+-- 原稿: §3.1
 /-- 下方閉集合 `D` の各男性における境界を並べたベクトル。 -/
 noncomputable def boundaryVector {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) : smp.Man → ℕ :=
   fun m => boundary D m
 
+-- 原稿: §3.1
 /-- 境界ベクトルは回転の下方閉集合を一意に決める。 -/
 theorem boundaryVector_injective {n : ℕ} {smp : SMP n} :
     Function.Injective (boundaryVector (smp := smp)) := by

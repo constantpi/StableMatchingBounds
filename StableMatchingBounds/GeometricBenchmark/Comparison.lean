@@ -8,6 +8,7 @@ open scoped ENNReal
 
 namespace StableMatchingBounds
 
+-- 原稿: lem:geometric-tail-benchmark（証明中の裾和公式）
 /-- 自然数上の単調な関数の非負積分を、増分と裾確率の積の級数で表す。 -/
 theorem lintegral_eq_tsum_nat_tail
     (μ : Measure ℕ) [IsProbabilityMeasure μ]
@@ -60,6 +61,7 @@ private theorem lintegral_le_of_nat_tail_le
   rw [lintegral_eq_tsum_nat_tail μ f hf h0, lintegral_eq_tsum_nat_tail ν f hf h0]
   exact add_le_add_left (ENNReal.tsum_le_tsum fun k => mul_le_mul_left' (hTail k) _) _
 
+-- 原稿: lem:geometric-tail-benchmark（証明中の独立な分布の比較）
 /-- 独立な深度の積測度では、二つの周辺分布を裾確率の順に一方ずつ比較できる。 -/
 private theorem lintegral_prod_logOneAdd_le_of_tails
     (μ₁ μ₂ γ : Measure ℕ) [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
@@ -100,6 +102,7 @@ private theorem lintegral_prod_logOneAdd_le_of_tails
     _ = ∫⁻ z, cost z ∂(γ.prod γ) :=
       (lintegral_prod cost hMeas.aemeasurable).symm
 
+-- 原稿: lem:geometric-tail-benchmark（証明中）
 /-- 独立な前進・後退の未公開深度を、独立な二つの幾何分布で上から比較する。 -/
 theorem expected_logOneAddDepths_independent_le_geometricLogExpectation
     {n : ℕ} {smp : SMP n}
@@ -156,6 +159,7 @@ theorem expected_logOneAddDepths_independent_le_geometricLogExpectation
       hLogMeas.aestronglyMeasurable]
   exact ENNReal.toReal_mono hFinite hCompare
 
+-- 原稿: lem:geometric-tail-benchmark
 /-- 固定した優先度の下で、実際の深度の対数和の期待値は幾何分布の基準値以下である。 -/
 theorem expected_logOneAddDepths_le_geometricLogExpectation
     {n : ℕ} {smp : SMP n}

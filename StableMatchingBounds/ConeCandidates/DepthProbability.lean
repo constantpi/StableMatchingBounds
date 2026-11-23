@@ -7,6 +7,7 @@ open scoped ENNReal
 
 namespace StableMatchingBounds
 
+-- 原稿: lem:geometric-distribution
 /-- 優先度を固定すると、深さの裾確率は全証人が後に公開される確率である。 -/
 theorem measure_maxUnrevealedDepth_ge_withFixed
     {n : ℕ} {smp : SMP n}

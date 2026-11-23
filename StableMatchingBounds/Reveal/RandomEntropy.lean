@@ -66,6 +66,7 @@ private theorem integrable_average_log_candidateCount {n : ℕ} {smp : SMP n} (m
   unfold averageOverDownsets
   exact (integrable_finset_sum Finset.univ (fun D _ => integrable_log_candidateCount D m)).div_const _
 
+-- 原稿: Entropy bound
 /-- 原稿第3.1節の候補数によるエントロピー上界。 -/
 theorem log_card_stableMatching_le_sum_expected_log_candidateCount
     {n : ℕ} (smp : SMP n) :
