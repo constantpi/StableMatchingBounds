@@ -91,4 +91,48 @@ theorem IsOutwardSequence.partnerOfMan_ne_of_changed {n : ℕ} {smp : SMP n}
   · exact Rotation.IsEliminationSequence.partnerOfMan_ne_of_changed h₁ h₂ m hChanged
   · exact Rotation.IsUndoSequence.partnerOfMan_ne_of_changed h₁ h₂ m hChanged
 
+/-- 任意の cone の回転を、その方向の線形拡張として列挙できる。 -/
+theorem Cone.exists_linearExtension {n : ℕ} {smp : SMP n}
+    {D : LowerSet (Rotation smp)} {dir : OutwardDirection} (K : Cone D dir) :
+    ∃ rs : List (OutwardRotation D dir),
+      (∀ ρ : OutwardRotation D dir, ρ ∈ rs ↔ ρ ∈ K) ∧
+      rs.Pairwise (fun ρ σ => ¬ σ ≤ ρ) := by
+  classical
+  letI : Finite (OutwardRotation D dir) := by
+    cases dir
+    · exact inferInstanceAs (Finite (ForwardRotation D))
+    · exact inferInstanceAs (Finite {ρ : Rotation smp // ρ ∈ D})
+  let Rotations := {ρ : OutwardRotation D dir // ρ ∈ K}
+  letI : Fintype (LinearExtension Rotations) := Fintype.ofFinite Rotations
+  let sorted := (Finset.univ : Finset (LinearExtension Rotations)).sort (· ≤ ·)
+  let rotationOf (a : LinearExtension Rotations) : OutwardRotation D dir :=
+    (show Rotations from a).val
+  refine ⟨sorted.map rotationOf, ?_, ?_⟩
+  · intro ρ
+    constructor
+    · intro hρ
+      obtain ⟨a, _, rfl⟩ := List.mem_map.mp hρ
+      exact (show Rotations from a).property
+    · intro hρ
+      let a : LinearExtension Rotations := (⟨ρ, hρ⟩ : Rotations)
+      have ha : a ∈ sorted := by simp [sorted]
+      exact List.mem_map.mpr ⟨a, ha, rfl⟩
+  · have hSorted : sorted.Pairwise (· < ·) := Finset.sort_sorted_lt _
+    apply List.pairwise_map.mpr
+    apply hSorted.imp
+    intro a b hab hba
+    have hba' : (show Rotations from b) ≤ (show Rotations from a) := hba
+    exact (not_le_of_gt hab) ((toLinearExtension (α := Rotations)).monotone hba')
+
+/-- cone の実行前後で、support に属する男性たちの相手集合は一致する。 -/
+theorem Cone.image_partnerOfMan_support_eq {n : ℕ} {smp : SMP n}
+    {D : LowerSet (Rotation smp)} {dir : OutwardDirection} (K : Cone D dir) :
+    (StableMatching.ofRotationLowerSet D).matching.partnerOfMan '' K.support =
+      (StableMatching.ofRotationLowerSet K.targetLowerSet).matching.partnerOfMan '' K.support := by
+  obtain ⟨rs, hMem, hOrder⟩ := K.exists_linearExtension
+  refine (K.isOutwardSequence_of_linearExtension rs hMem hOrder).image_partnerOfMan_eq K.support ?_
+  intro ρ hρ m hm
+  obtain ⟨τ, hτ, rfl⟩ := List.mem_map.mp hρ
+  exact ⟨τ, (hMem τ).mp hτ, hm⟩
+
 end StableMatchingBounds
