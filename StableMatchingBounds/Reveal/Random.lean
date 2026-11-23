@@ -27,6 +27,27 @@ instance isProbabilityMeasure_revealPriorityMeasure {n : ℕ} (smp : SMP n) :
   unfold revealPriorityMeasure
   infer_instance
 
+/-- 男性 `m` の優先度を `x` に固定し、他の優先度を独立一様に選ぶ分布。 -/
+noncomputable def revealPriorityMeasureWithFixed {n : ℕ} {smp : SMP n}
+    (m : smp.Man) (x : ℝ) : Measure (RevealPriority smp) := by
+  classical
+  exact Measure.pi fun v : smp.Man =>
+    if v = m then Measure.dirac x else (volume : Measure ℝ).restrict (Set.Icc 0 1)
+
+/-- 1つの優先度を固定した積測度も確率測度である。 -/
+instance isProbabilityMeasure_revealPriorityMeasureWithFixed
+    {n : ℕ} {smp : SMP n} (m : smp.Man) (x : ℝ) :
+    IsProbabilityMeasure (revealPriorityMeasureWithFixed m x) := by
+  classical
+  letI (v : smp.Man) :
+      IsProbabilityMeasure (if v = m then Measure.dirac x
+        else (volume : Measure ℝ).restrict (Set.Icc 0 1)) := by
+    split
+    · infer_instance
+    · exact unitInterval_isProbabilityMeasure
+  unfold revealPriorityMeasureWithFixed
+  infer_instance
+
 /-- 任意の男性の優先度は単位区間上の一様分布に従う。 -/
 theorem measurePreserving_revealPriority_eval {n : ℕ} (smp : SMP n) (m : smp.Man) :
     MeasurePreserving (fun U : RevealPriority smp => U m)
