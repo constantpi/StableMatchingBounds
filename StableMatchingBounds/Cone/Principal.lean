@@ -118,4 +118,69 @@ noncomputable def Cone.kthSupportSize {n : ℕ} {smp : SMP n}
   | some S => S.encard
   | none => ⊤
 
+/-- 両方が定義されていれば、先の添字の support は後の添字の support に含まれる。 -/
+theorem Cone.kthSupport_subset_of_le {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man)
+    {i j : ℕ} {S T : Set smp.Man}
+    (hij : i ≤ j)
+    (hS : Cone.kthSupport D dir m i = some S)
+    (hT : Cone.kthSupport D dir m j = some T) :
+    S ⊆ T := by
+  cases i with
+  | zero =>
+    change some ({m} : Set smp.Man) = some S at hS
+    cases hS
+    cases j with
+    | zero =>
+      change some ({m} : Set smp.Man) = some T at hT
+      cases hT
+      exact Set.Subset.rfl
+    | succ j =>
+      change (Cone.kthPrincipal D dir m (j + 1)).map Cone.support = some T at hT
+      obtain ⟨L, hL, rfl⟩ := Option.map_eq_some_iff.mp hT
+      unfold Cone.kthPrincipal at hL
+      obtain ⟨ρ, _, rfl⟩ := Option.map_eq_some_iff.mp hL
+      exact Set.singleton_subset_iff.mpr ⟨ρ.val, le_rfl, ρ.property⟩
+  | succ i =>
+    cases j with
+    | zero => exact (Nat.not_succ_le_zero _ hij).elim
+    | succ j =>
+      change (Cone.kthPrincipal D dir m (i + 1)).map Cone.support = some S at hS
+      change (Cone.kthPrincipal D dir m (j + 1)).map Cone.support = some T at hT
+      obtain ⟨K, hK, rfl⟩ := Option.map_eq_some_iff.mp hS
+      obtain ⟨L, hL, rfl⟩ := Option.map_eq_some_iff.mp hT
+      exact Cone.support_mono (Cone.kthPrincipal_le_of_le D dir m hij hK hL)
+
+/-- support のサイズは、未定義を無限大として、添字について単調である。 -/
+theorem Cone.kthSupportSize_mono {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) :
+    Monotone (Cone.kthSupportSize D dir m) := by
+  intro i j hij
+  cases hT : Cone.kthSupport D dir m j with
+  | none => simp [Cone.kthSupportSize, hT]
+  | some T =>
+    have hExists : ∃ S, Cone.kthSupport D dir m i = some S := by
+      cases i with
+      | zero => exact ⟨{m}, rfl⟩
+      | succ i =>
+        cases j with
+        | zero => exact (Nat.not_succ_le_zero _ hij).elim
+        | succ j =>
+          change (Cone.kthPrincipal D dir m (j + 1)).map Cone.support = some T at hT
+          obtain ⟨L, hL, _⟩ := Option.map_eq_some_iff.mp hT
+          unfold Cone.kthPrincipal at hL
+          obtain ⟨σ, hσ, _⟩ := Option.map_eq_some_iff.mp hL
+          change (OutwardRotation.manChainList D dir m)[j]? = some σ at hσ
+          obtain ⟨hj, _⟩ := List.getElem?_eq_some_iff.mp hσ
+          have hi : i < (OutwardRotation.manChainList D dir m).length :=
+            lt_of_le_of_lt (Nat.le_of_succ_le_succ hij) hj
+          let ρ := (OutwardRotation.manChainList D dir m)[i]'hi
+          have hρ : OutwardRotation.kthForMan D dir m (i + 1) = some ρ :=
+            List.getElem?_eq_some_iff.mpr ⟨hi, rfl⟩
+          exact ⟨(Cone.principal ρ.val).support, by
+            simp [Cone.kthSupport, Cone.kthPrincipal, hρ]⟩
+    obtain ⟨S, hS⟩ := hExists
+    simpa [Cone.kthSupportSize, hS, hT] using
+      Set.encard_mono (Cone.kthSupport_subset_of_le D dir m hij hS hT)
+
 end StableMatchingBounds
