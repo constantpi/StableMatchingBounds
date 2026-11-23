@@ -42,6 +42,15 @@ noncomputable def OutwardRotation.manChainList {n : ℕ} {smp : SMP n}
   letI : Fintype (OutwardRotation.ManChain D dir m) := Fintype.ofFinite _
   exact (Finset.univ : Finset (OutwardRotation.ManChain D dir m)).sort (· ≤ ·)
 
+/-- 男性 `m` を含む回転のリストは外向き順序で狭義の昇順である。 -/
+theorem OutwardRotation.manChainList_sorted_lt {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) :
+    (OutwardRotation.manChainList D dir m).Sorted (· < ·) := by
+  classical
+  letI : Fintype (OutwardRotation.ManChain D dir m) := Fintype.ofFinite _
+  exact (Finset.sort_sorted (· ≤ ·) Finset.univ).lt_of_le
+    (Finset.sort_nodup (· ≤ ·) Finset.univ)
+
 /-- 外向き順序で男性 `m` を含む第 `k` 回転。添字は `1` 始まり。 -/
 noncomputable def OutwardRotation.kthForMan {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) :
