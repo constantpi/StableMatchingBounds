@@ -1,0 +1,82 @@
+import StableMatchingBounds.Reveal.CandidateBound
+import StableMatchingBounds.Reveal.GeometricComparison
+
+open StableMatching StableMatching.SMP MeasureTheory ProbabilityTheory
+open scoped BigOperators
+
+namespace StableMatchingBounds
+
+/-- 固定した下方閉集合と男性について、候補数の対数の期待値を幾何分布の基準値で抑える。 -/
+theorem expected_log_candidateCount_le_geometricBenchmarkC0
+    {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (m : smp.Man) :
+    (revealPriorityMeasure smp)[fun U =>
+      Real.log (candidateCount D U m : ℝ)] ≤ geometricBenchmarkC0 := by
+  let μ := revealPriorityMeasure smp
+  let unitInterval := (volume : Measure ℝ).restrict (Set.Icc 0 1)
+  let score (U : RevealPriority smp) := Cone.logOneAddDepths D U U m
+  have hScore : Integrable score μ :=
+    integrable_logOneAddDepths μ D m measurable_id measurable_id
+  have hCandidate :
+      (fun U : RevealPriority smp => Real.log (candidateCount D U m : ℝ)) ≤ᶠ[ae μ] score := by
+    change ∀ᵐ U ∂μ, Real.log (candidateCount D U m : ℝ) ≤ score U
+    filter_upwards [ae_injective_revealPriority smp] with U hU
+    apply Real.log_le_log (by exact_mod_cast candidateCount_pos D U m)
+    change (candidateCount D U m : ℝ) ≤
+      1 + (Cone.maxUnrevealedDepth D .backward U m : ℝ) +
+        (Cone.maxUnrevealedDepth D .forward U m : ℝ)
+    exact_mod_cast candidateCount_le_one_add_maxUnrevealedDepth D U m hU
+  have hInside : ∀ᵐ x ∂unitInterval, x ∈ Set.Ioo (0 : ℝ) 1 := by
+    unfold unitInterval
+    rw [← restrict_Ioo_eq_restrict_Icc]
+    exact ae_restrict_mem measurableSet_Ioo
+  have hFixed :
+      (fun x => (revealPriorityMeasureWithFixed m x)[score])
+        ≤ᶠ[ae unitInterval] geometricLogExpectation := by
+    change ∀ᵐ x ∂unitInterval,
+      (revealPriorityMeasureWithFixed m x)[score] ≤ geometricLogExpectation x
+    filter_upwards [hInside] with x hx
+    exact expected_logOneAddDepths_le_geometricLogExpectation D m x hx
+  have hBound :
+      (∫ x, (revealPriorityMeasureWithFixed m x)[score] ∂unitInterval) ≤
+        ∫ x, geometricLogExpectation x ∂unitInterval :=
+    integral_mono_ae (integrable_expected_revealPriorityMeasureWithFixed m hScore)
+      integrable_geometricLogExpectation hFixed
+  rw [average_geometricLogExpectation_eq_geometricBenchmarkC0] at hBound
+  have hScoreBound : μ[score] ≤ geometricBenchmarkC0 := by
+    rw [integral_revealPriorityMeasure_eq_integral_withFixed m hScore]
+    exact hBound
+  exact (integral_mono_ae (g := score) (integrable_log_candidateCount D m) hScore hCandidate).trans
+    hScoreBound
+
+/-- 安定マッチング数の対数は、男性の人数と幾何分布の基準値の積以下である。 -/
+theorem log_card_stableMatching_le_mul_geometricBenchmarkC0
+    {n : ℕ} (smp : SMP n) :
+    Real.log (Fintype.card smp.StableMatching : ℝ) ≤
+      (n : ℝ) * geometricBenchmarkC0 := by
+  let μ := revealPriorityMeasure smp
+  have hAverage (m : smp.Man) :
+      μ[fun U : RevealPriority smp =>
+        𝔼 D, Real.log (candidateCount D U m : ℝ)] ≤ geometricBenchmarkC0 := by
+    simp only [Fintype.expect_eq_sum_div_card]
+    rw [integral_div, integral_finset_sum _ (fun D _ => integrable_log_candidateCount D m)]
+    let count := Fintype.card (LowerSet (Rotation smp))
+    have hCount : (count : ℝ) ≠ 0 := by
+      have hPos : 0 < count := Fintype.card_pos
+      exact_mod_cast hPos.ne'
+    calc
+      _ ≤ (∑ _D : LowerSet (Rotation smp), geometricBenchmarkC0) / (count : ℝ) :=
+        div_le_div_of_nonneg_right
+          (Finset.sum_le_sum fun D _ => expected_log_candidateCount_le_geometricBenchmarkC0 D m)
+          (Nat.cast_nonneg _)
+      _ = geometricBenchmarkC0 := by
+        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+        exact mul_div_cancel_left₀ _ hCount
+  calc
+    _ ≤ ∑ m : smp.Man, μ[fun U : RevealPriority smp =>
+        𝔼 D, Real.log (candidateCount D U m : ℝ)] :=
+      log_card_stableMatching_le_sum_expected_log_candidateCount smp
+    _ ≤ ∑ _m : smp.Man, geometricBenchmarkC0 := Finset.sum_le_sum (fun m _ => hAverage m)
+    _ = _ := by rw [Finset.sum_const, Finset.card_univ, SMP.card_man, nsmul_eq_mul]
+
+end StableMatchingBounds

@@ -192,7 +192,7 @@ theorem ae_injective_revealPriority {n : ℕ} (smp : SMP n) :
       (hNe hEq).elim
 
 /-- 固定した下方閉集合と男性について、候補数の対数は優先度に関して可積分である。 -/
-private theorem integrable_log_candidateCount {n : ℕ} {smp : SMP n}
+theorem integrable_log_candidateCount {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (m : smp.Man) :
     Integrable (fun U : RevealPriority smp => Real.log (candidateCount D U m : ℝ))
       (revealPriorityMeasure smp) := by

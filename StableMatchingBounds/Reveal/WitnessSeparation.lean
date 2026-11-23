@@ -104,7 +104,7 @@ private theorem maxUnrevealedDepth_le_length
   exact Nat.le_of_lt_succ (Finset.mem_range.mp (Finset.mem_filter.mp (Finset.max'_mem _ _)).1)
 
 /-- 2つの可測な優先度標本から得られる対数は、有限測度に関して可積分である。 -/
-private theorem integrable_logOneAddDepths
+theorem integrable_logOneAddDepths
     {n : ℕ} {smp : SMP n} {α : Type*} [MeasurableSpace α]
     (μ : Measure α) [IsFiniteMeasure μ] (D : LowerSet (Rotation smp)) (m : smp.Man)
     {U V : α → RevealPriority smp} (hU : Measurable U) (hV : Measurable V) :
