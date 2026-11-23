@@ -238,4 +238,38 @@ theorem Cone.kthSupportSize_mono {n : ℕ} {smp : SMP n}
     simpa [Cone.kthSupportSize, hS, hT] using
       Set.encard_mono (Cone.kthSupport_subset_of_le D dir m hij hS hT)
 
+-- 原稿: lem:first-rotation-containment
+/-- 第1回転の参加者の主コーンが本人を含まなければ、包含により support が少なくとも1人増える。 -/
+theorem Cone.kthPrincipal_le_first_of_not_mem_support
+    {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection)
+    (h v : smp.Man) {k : ℕ}
+    {τ : OutwardRotation.ManChain D dir h} {L : Cone D dir}
+    (hk : 0 < k)
+    (hτ : OutwardRotation.kthForMan D dir h 1 = some τ)
+    (hv : τ.val.toRotation.ContainsMan v)
+    (hL : Cone.kthPrincipal D dir v k = some L)
+    (hh : h ∉ L.support) :
+    L ≤ Cone.principal τ.val ∧
+      Cone.kthSupportSize D dir v k + 1 ≤ Cone.kthSupportSize D dir h 1 := by
+  obtain ⟨σ, hσ, rfl⟩ := Option.map_eq_some_iff.mp hL
+  have hLe : σ.val ≤ τ.val := by
+    rcases (OutwardRotation.manChainIsTotal D dir v).total σ ⟨τ.val, hv⟩ with hLe | hLe
+    · exact hLe
+    · exact (hh ⟨τ.val, hLe, τ.property⟩).elim
+  have hSub : Cone.principal σ.val ≤ Cone.principal τ.val :=
+    fun _ hπ => le_trans hπ hLe
+  have hInsert : insert h (Cone.principal σ.val).support ⊆ (Cone.principal τ.val).support :=
+    Set.insert_subset ⟨τ.val, le_rfl, τ.property⟩ (Cone.support_mono hSub)
+  have hSupportV : Cone.kthSupport D dir v k = some (Cone.principal σ.val).support := by
+    cases k with
+    | zero => omega
+    | succ k => simp [Cone.kthSupport, Cone.kthPrincipal, hσ]
+  have hSupportH : Cone.kthSupport D dir h 1 = some (Cone.principal τ.val).support := by
+    simp [Cone.kthSupport, Cone.kthPrincipal, hτ]
+  refine ⟨hSub, ?_⟩
+  simp only [Cone.kthSupportSize, hSupportV, hSupportH]
+  rw [← Set.encard_insert_of_notMem hh]
+  exact Set.encard_mono hInsert
+
 end StableMatchingBounds

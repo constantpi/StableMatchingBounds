@@ -140,6 +140,27 @@ theorem imageOfC_injective
   intro h
   exact (imageOfC_spec D dir m').1 (hImage.symm.trans h.symm)
 
+-- 原稿: subsec:choosing-recipients（φ の逆写像）
+/-- Image のクラス C における一意な逆像。 -/
+noncomputable def preimageOfI
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection)
+    (a : classI D dir) : classC D dir :=
+  (Equiv.ofInjective (imageOfC D dir) (imageOfC_injective D dir)).symm a
+
+/-- 逆像を写すと元の image に戻る。 -/
+theorem imageOfC_preimageOfI
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection)
+    (a : classI D dir) :
+    imageOfC D dir (preimageOfI D dir a) = a.val :=
+  congrArg Subtype.val ((Equiv.ofInjective (imageOfC D dir)
+    (imageOfC_injective D dir)).apply_symm_apply a)
+
+/-- 異なる image は異なる逆像を持つ。 -/
+theorem preimageOfI_injective
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection) :
+    Function.Injective (preimageOfI D dir) :=
+  (Equiv.ofInjective (imageOfC D dir) (imageOfC_injective D dir)).symm.injective
+
 -- 原稿: lem:image-properties（support の大きさ）
 /-- Image の第1 support は3人で、第2 support の大きさは4以上である。 -/
 theorem kthSupportSize_imageOfC
