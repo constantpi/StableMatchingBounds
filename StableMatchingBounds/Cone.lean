@@ -16,4 +16,15 @@ noncomputable def Cone.principal {n : ℕ} {smp : SMP n}
     (ρ : OutwardRotation D dir) : Cone D dir :=
   LowerSet.Iic ρ
 
+/-- cone `K` に含まれる回転のいずれかに参加する男性全体。 -/
+def Cone.support {n : ℕ} {smp : SMP n} {D : LowerSet (Rotation smp)}
+    {dir : OutwardDirection} (K : Cone D dir) : Set smp.Man :=
+  {m | ∃ ρ ∈ K, ρ.toRotation.ContainsMan m}
+
+/-- cone の包含に沿って support も包含される。 -/
+theorem Cone.support_mono {n : ℕ} {smp : SMP n} {D : LowerSet (Rotation smp)}
+    {dir : OutwardDirection} {K L : Cone D dir} (h : K ≤ L) :
+    K.support ⊆ L.support :=
+  fun _ ⟨ρ, hρ, hm⟩ => ⟨ρ, h hρ, hm⟩
+
 end StableMatchingBounds
