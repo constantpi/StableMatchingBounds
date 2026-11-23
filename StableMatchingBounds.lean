@@ -45,3 +45,4 @@ import StableMatchingBounds.LocalCharging.Load
 import StableMatchingBounds.LocalCharging.TotalCredits
 import StableMatchingBounds.LocalCharging.Average
 import StableMatchingBounds.LocalCharging.Bound
+import StableMatchingBounds.Numerics.LocalCharging
