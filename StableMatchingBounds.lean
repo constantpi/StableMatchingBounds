@@ -5,3 +5,4 @@ import StableMatchingBounds.RevealDistribution
 import StableMatchingBounds.FiniteEntropy
 import StableMatchingBounds.RevealEntropy
 import StableMatchingBounds.RandomReveal
+import StableMatchingBounds.OutwardOrder
