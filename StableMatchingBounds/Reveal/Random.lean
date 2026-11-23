@@ -1,4 +1,5 @@
 import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Probability.Independence.Basic
 import StableMatchingBounds.Reveal.Entropy
@@ -47,6 +48,99 @@ instance isProbabilityMeasure_revealPriorityMeasureWithFixed
     · exact unitInterval_isProbabilityMeasure
   unfold revealPriorityMeasureWithFixed
   infer_instance
+
+set_option maxHeartbeats 800000 in
+/-- 1座標と残りの優先度に積測度を分け、固定した座標ごとに積分する。 -/
+private theorem revealPriorityMeasureWithFixed_integrable_and_integral
+    {n : ℕ} {smp : SMP n} (m : smp.Man) {f : RevealPriority smp → ℝ}
+    (hf : Integrable f (revealPriorityMeasure smp)) :
+    let unitInterval := (volume : Measure ℝ).restrict (Set.Icc 0 1)
+    Integrable (fun x => (revealPriorityMeasureWithFixed m x)[f]) unitInterval ∧
+      (revealPriorityMeasure smp)[f] =
+        unitInterval[fun x => (revealPriorityMeasureWithFixed m x)[f]] := by
+  classical
+  let unitInterval := (volume : Measure ℝ).restrict (Set.Icc 0 1)
+  letI : IsProbabilityMeasure unitInterval := unitInterval_isProbabilityMeasure
+  letI : Unique {v : smp.Man // v = m} :=
+    { default := ⟨m, rfl⟩, uniq := fun v => Subtype.ext v.property }
+  letI : Fintype {v : smp.Man // v = m} := Subtype.fintype (fun v => v = m)
+  let rest := {v : smp.Man // v ≠ m} → ℝ
+  let ν : Measure rest := Measure.pi fun _ : {v : smp.Man // v ≠ m} => unitInterval
+  letI : IsProbabilityMeasure ν := inferInstanceAs
+    (IsProbabilityMeasure (Measure.pi fun _ : {v : smp.Man // v ≠ m} => unitInterval))
+  let split := MeasurableEquiv.piEquivPiSubtypeProd (fun _ : smp.Man => ℝ) (fun v => v = m)
+  let head := MeasurableEquiv.funUnique {v : smp.Man // v = m} ℝ
+  let e : RevealPriority smp ≃ᵐ ℝ × rest :=
+    split.trans (MeasurableEquiv.prodCongr head (MeasurableEquiv.refl rest))
+  have hSplit (a : Measure ℝ) [IsProbabilityMeasure a] :
+      MeasurePreserving e (Measure.pi fun v : smp.Man => if v = m then a else unitInterval)
+        (a.prod ν) := by
+    let coord (v : smp.Man) : Measure ℝ := if v = m then a else unitInterval
+    letI (v : smp.Man) : IsProbabilityMeasure (coord v) := by
+      unfold coord
+      split <;> infer_instance
+    have hPi : MeasurePreserving split (Measure.pi coord)
+        ((Measure.pi fun v : {v : smp.Man // v = m} => coord v.val).prod
+          (Measure.pi fun v : {v : smp.Man // v ≠ m} => coord v.val)) :=
+      measurePreserving_piEquivPiSubtypeProd coord (fun v => v = m)
+    have hFirst :
+        (Measure.pi fun v : {v : smp.Man // v = m} => coord v.val) =
+          (Measure.pi fun _ : {v : smp.Man // v = m} => a) := by
+      congr 1
+      funext v
+      simp [coord, v.property]
+    have hRest : (Measure.pi fun v : {v : smp.Man // v ≠ m} => coord v.val) = ν := by
+      unfold ν
+      congr 1
+      funext v
+      simp [coord, v.property]
+    have hHead : MeasurePreserving head (Measure.pi fun _ : {v : smp.Man // v = m} => a) a :=
+      measurePreserving_piUnique (fun _ : {v : smp.Man // v = m} => a)
+    rw [hFirst, hRest] at hPi
+    exact (hHead.prod (MeasurePreserving.id ν)).comp hPi
+  have hFull : MeasurePreserving e (revealPriorityMeasure smp) (unitInterval.prod ν) := by
+    simpa [revealPriorityMeasure, unitInterval] using hSplit unitInterval
+  have hFixed (x : ℝ) :
+      MeasurePreserving e (revealPriorityMeasureWithFixed m x) ((Measure.dirac x).prod ν) :=
+    hSplit (Measure.dirac x)
+  let F := f ∘ e.symm
+  have hF : Integrable F (unitInterval.prod ν) :=
+    ((MeasurePreserving.symm e hFull).integrable_comp_emb e.symm.measurableEmbedding).mpr hf
+  have hFiber (x : ℝ) : (revealPriorityMeasureWithFixed m x)[f] = ∫ y, F (x, y) ∂ν := by
+    calc
+      _ = ∫ z, F z ∂((Measure.dirac x).prod ν) :=
+        ((MeasurePreserving.symm e (hFixed x)).integral_comp' f).symm
+      _ = _ := by
+        rw [Measure.dirac_prod]
+        exact (MeasurableEmbedding.id.prodMk_left x).integral_map F
+  change Integrable (fun x => (revealPriorityMeasureWithFixed m x)[f]) unitInterval ∧
+    (revealPriorityMeasure smp)[f] =
+      unitInterval[fun x => (revealPriorityMeasureWithFixed m x)[f]]
+  simp_rw [hFiber]
+  refine ⟨hF.integral_prod_left, ?_⟩
+  calc
+    _ = ∫ z, F z ∂(unitInterval.prod ν) :=
+      ((MeasurePreserving.symm e hFull).integral_comp' f).symm
+    _ = _ := integral_prod F hF
+
+/-- 固定座標ごとの期待値は、その座標の一様分布について可積分である。 -/
+theorem integrable_expected_revealPriorityMeasureWithFixed
+    {n : ℕ} {smp : SMP n} (m : smp.Man)
+    {f : RevealPriority smp → ℝ}
+    (hf : Integrable f (revealPriorityMeasure smp)) :
+    Integrable (fun x => (revealPriorityMeasureWithFixed m x)[f])
+      ((volume : Measure ℝ).restrict (Set.Icc 0 1)) :=
+  (revealPriorityMeasureWithFixed_integrable_and_integral m hf).1
+
+/-- 全優先度の期待値は、1座標を固定した期待値の一様平均に等しい。 -/
+theorem integral_revealPriorityMeasure_eq_integral_withFixed
+    {n : ℕ} {smp : SMP n} (m : smp.Man)
+    {f : RevealPriority smp → ℝ}
+    (hf : Integrable f (revealPriorityMeasure smp)) :
+    (revealPriorityMeasure smp)[f] =
+      ((volume : Measure ℝ).restrict (Set.Icc 0 1))[fun x =>
+        (revealPriorityMeasureWithFixed m x)[f]] :=
+  (revealPriorityMeasureWithFixed_integrable_and_integral m hf).2
 
 /-- 任意の男性の優先度は単位区間上の一様分布に従う。 -/
 theorem measurePreserving_revealPriority_eval {n : ℕ} (smp : SMP n) (m : smp.Man) :
