@@ -22,3 +22,4 @@ import StableMatchingBounds.GeometricBenchmark.Bound
 import StableMatchingBounds.AdditiveSavings.TailDeficit
 import StableMatchingBounds.AdditiveSavings.Entropy
 import StableMatchingBounds.AdditiveSavings.IntegratedSavings
+import StableMatchingBounds.AdditiveSavings.SupportSavings
