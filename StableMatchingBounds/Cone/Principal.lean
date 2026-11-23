@@ -58,10 +58,49 @@ noncomputable def OutwardRotation.kthForMan {n : ℕ} {smp : SMP n}
   | 0 => none
   | k + 1 => (OutwardRotation.manChainList D dir m)[k]?
 
+/-- 添字の小さい回転は、指定方向の外向き順序で狭義に小さい。 -/
+theorem OutwardRotation.kthForMan_lt_of_lt {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man)
+    {i j : ℕ} {ρ σ : OutwardRotation.ManChain D dir m}
+    (hij : i < j)
+    (hρ : OutwardRotation.kthForMan D dir m i = some ρ)
+    (hσ : OutwardRotation.kthForMan D dir m j = some σ) :
+    ρ < σ := by
+  cases i with
+  | zero => simp [OutwardRotation.kthForMan] at hρ
+  | succ i =>
+    cases j with
+    | zero => exact (Nat.not_lt_zero _ hij).elim
+    | succ j =>
+      change (OutwardRotation.manChainList D dir m)[i]? = some ρ at hρ
+      change (OutwardRotation.manChainList D dir m)[j]? = some σ at hσ
+      obtain ⟨hi, rfl⟩ := List.getElem?_eq_some_iff.mp hρ
+      obtain ⟨hj, rfl⟩ := List.getElem?_eq_some_iff.mp hσ
+      exact (OutwardRotation.manChainList_sorted_lt D dir m).rel_get_of_lt
+        (a := ⟨i, hi⟩) (b := ⟨j, hj⟩) (Nat.lt_of_succ_lt_succ hij)
+
 /-- 男性 `m` の第 `k` 回転が生成する主コーン。 -/
 noncomputable def Cone.kthPrincipal {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) (k : ℕ) :
     Option (Cone D dir) :=
   (OutwardRotation.kthForMan D dir m k).map (fun ρ => Cone.principal ρ.val)
+
+/-- 両方が定義されていれば、先の添字の主コーンは後の添字の主コーンに含まれる。 -/
+theorem Cone.kthPrincipal_le_of_le {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man)
+    {i j : ℕ} {K L : Cone D dir}
+    (hij : i ≤ j)
+    (hK : Cone.kthPrincipal D dir m i = some K)
+    (hL : Cone.kthPrincipal D dir m j = some L) :
+    K ≤ L := by
+  unfold Cone.kthPrincipal at hK hL
+  obtain ⟨ρ, hρ, rfl⟩ := Option.map_eq_some_iff.mp hK
+  obtain ⟨σ, hσ, rfl⟩ := Option.map_eq_some_iff.mp hL
+  rcases lt_or_eq_of_le hij with hlt | rfl
+  · have hρσ : ρ.val ≤ σ.val := (OutwardRotation.kthForMan_lt_of_lt D dir m hlt hρ hσ).le
+    exact fun _ hτ => le_trans hτ hρσ
+  · rw [hρ] at hσ
+    cases hσ
+    exact le_rfl
 
 end StableMatchingBounds
