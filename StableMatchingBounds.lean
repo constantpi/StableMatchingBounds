@@ -25,3 +25,4 @@ import StableMatchingBounds.AdditiveSavings.IntegratedSavings
 import StableMatchingBounds.AdditiveSavings.SupportSavings
 import StableMatchingBounds.BasicSavings.PartnerPermutation
 import StableMatchingBounds.BasicSavings.ThreePerson
+import StableMatchingBounds.BasicSavings.Simple
