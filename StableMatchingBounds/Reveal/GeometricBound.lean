@@ -1,5 +1,6 @@
 import StableMatchingBounds.Reveal.CandidateBound
 import StableMatchingBounds.Reveal.GeometricComparison
+import StableMatchingBounds.Numerics.GeometricBenchmark
 
 open StableMatching StableMatching.SMP MeasureTheory ProbabilityTheory
 open scoped BigOperators
@@ -78,5 +79,27 @@ theorem log_card_stableMatching_le_mul_geometricBenchmarkC0
       log_card_stableMatching_le_sum_expected_log_candidateCount smp
     _ ≤ ∑ _m : smp.Man, geometricBenchmarkC0 := Finset.sum_le_sum (fun m _ => hAverage m)
     _ = _ := by rw [Finset.sum_const, Finset.card_univ, SMP.card_man, nsmul_eq_mul]
+
+/-- 男性が少なくとも一人いるとき、安定マッチング数は 3.332 の n 乗より小さい。 -/
+theorem card_stableMatching_lt_pow_3332
+    {n : ℕ} (smp : SMP n) (hn : 0 < n) :
+    (Fintype.card smp.StableMatching : ℝ) < (3.332 : ℝ) ^ n := by
+  have hCard : 0 < (Fintype.card smp.StableMatching : ℝ) := by
+    exact_mod_cast (Fintype.card_pos : 0 < Fintype.card smp.StableMatching)
+  apply (Real.log_lt_log_iff hCard (by positivity)).mp
+  rw [Real.log_pow]
+  exact (log_card_stableMatching_le_mul_geometricBenchmarkC0 smp).trans_lt
+    (mul_lt_mul_of_pos_left geometricBenchmarkC0_lt_log_3332 (Nat.cast_pos.mpr hn))
+
+/-- 安定マッチング数は、男性が零人の場合も含めて 3.332 の n 乗以下である。 -/
+theorem card_stableMatching_le_pow_3332
+    {n : ℕ} (smp : SMP n) :
+    (Fintype.card smp.StableMatching : ℝ) ≤ (3.332 : ℝ) ^ n := by
+  have hCard : 0 < (Fintype.card smp.StableMatching : ℝ) := by
+    exact_mod_cast (Fintype.card_pos : 0 < Fintype.card smp.StableMatching)
+  apply (Real.log_le_log_iff hCard (by positivity)).mp
+  rw [Real.log_pow]
+  exact (log_card_stableMatching_le_mul_geometricBenchmarkC0 smp).trans
+    (mul_le_mul_of_nonneg_left geometricBenchmarkC0_lt_log_3332.le (Nat.cast_nonneg n))
 
 end StableMatchingBounds
