@@ -180,6 +180,13 @@ theorem mul_savingDelta_le_integral_mul_pow_succ_tailDeficitWeight
       field_simp
       ring
 
+/-- 正の深さにおける基準節約量の級数は収束する。 -/
+theorem summable_savingDelta_terms (d : ℕ) (hd : 0 < d) :
+    Summable (fun i : ℕ =>
+      let j : ℝ := (d : ℝ) + (i : ℝ)
+      2 * Real.log ((j + 1) / j) / ((j + 1) * (j + 2) * (j + 3))) :=
+  (integral_mul_pow_tailDeficitWeight_aux d d hd).1
+
 -- 原稿: lem:basic-credits-average-bound（節約量の差の計算）
 /-- 隣り合う深さでの基準節約量の差は、級数の先頭項に等しい。 -/
 theorem savingDelta_sub_succ (d : ℕ) (hd : 0 < d) :

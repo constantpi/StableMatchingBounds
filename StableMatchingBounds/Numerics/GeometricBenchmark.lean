@@ -219,7 +219,7 @@ private theorem geometricBenchmarkC0_lt_upperCertificate :
 
 -- 原稿: lem:numerical-thresholds（証明中）
 /-- 付録Bの `D(b)` は、2 より大きい閾値 `b` の対数より小さい。 -/
-private theorem logThresholdLowerCertificate_lt_log (b : ℚ) (hb : 2 < b) :
+theorem logThresholdLowerCertificate_lt_log (b : ℚ) (hb : 2 < b) :
     (logThresholdLowerCertificate b : ℝ) < Real.log (b : ℝ) := by
   have hb' : 1 < b / 2 := (lt_div_iff₀ (by norm_num)).mpr (by simpa using hb)
   have hLog := add_lt_add (logApprox_bounds 6 2 (by norm_num)).1 (logApprox_bounds 6 (b / 2) hb').1
