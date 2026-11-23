@@ -14,6 +14,17 @@
 | $3.060^n$ | [`card_stableMatching_lt_pow_3060`](StableMatchingBounds/BasicSavings/Bound.lean) | [`card_stableMatching_le_pow_3060`](StableMatchingBounds/BasicSavings/Bound.lean) |
 | $2.999^n$ | [`card_stableMatching_lt_pow_2999`](StableMatchingBounds/LocalCharging/MainTheorem.lean) | [`card_stableMatching_le_pow_2999`](StableMatchingBounds/LocalCharging/MainTheorem.lean) |
 
+### 主定理の確認
+
+ビルド後、リポジトリのルートで[確認スクリプト](check-main-theorem.sh)を実行します。
+
+```bash
+bash ./check-main-theorem.sh
+```
+
+狭義・非狭義の両定理について、暗黙引数を含む引数、仮定、結論と、証明が依存する公理を表示します。
+問題の条件を表す `SMP n` の構造も表示します。
+
 ## 原稿との対応
 
 | パス | 原稿の節 | 主な内容 |
