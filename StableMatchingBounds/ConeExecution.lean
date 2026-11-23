@@ -71,4 +71,24 @@ theorem Cone.isOutwardSequence_of_linearExtension
       K.targetLowerSet D _ hSubset hDifference hReverseOrder
     simpa only [List.reverse_reverse] using hElimination.reverse_isUndoSequence
 
+/-- 実行に参加する男性をすべて含む集合では、相手の集合が保存される。 -/
+theorem IsOutwardSequence.image_partnerOfMan_eq {n : ℕ} {smp : SMP n}
+    {dir : OutwardDirection} {M N : smp.StableMatching} {rs : List (Rotation smp)}
+    (h : IsOutwardSequence dir M rs N) (S : Set smp.Man)
+    (hS : ∀ ρ ∈ rs, ∀ m : smp.Man, ρ.ContainsMan m → m ∈ S) :
+    M.matching.partnerOfMan '' S = N.matching.partnerOfMan '' S := by
+  cases dir
+  · exact Rotation.IsEliminationSequence.image_partnerOfMan_eq h S hS
+  · exact Rotation.IsUndoSequence.image_partnerOfMan_eq h S hS
+
+/-- 同じ方向の実行中に別れた相手とは、その後の実行で再び組まない。 -/
+theorem IsOutwardSequence.partnerOfMan_ne_of_changed {n : ℕ} {smp : SMP n}
+    {dir : OutwardDirection} {M N P : smp.StableMatching} {rs ts : List (Rotation smp)}
+    (h₁ : IsOutwardSequence dir M rs N) (h₂ : IsOutwardSequence dir N ts P)
+    (m : smp.Man) (hChanged : M.matching.partnerOfMan m ≠ N.matching.partnerOfMan m) :
+    M.matching.partnerOfMan m ≠ P.matching.partnerOfMan m := by
+  cases dir
+  · exact Rotation.IsEliminationSequence.partnerOfMan_ne_of_changed h₁ h₂ m hChanged
+  · exact Rotation.IsUndoSequence.partnerOfMan_ne_of_changed h₁ h₂ m hChanged
+
 end StableMatchingBounds
