@@ -33,3 +33,4 @@ import StableMatchingBounds.BasicSavings.SimpleFrequency
 import StableMatchingBounds.BasicSavings.Average
 import StableMatchingBounds.Numerics.BasicSavings
 import StableMatchingBounds.BasicSavings.Bound
+import StableMatchingBounds.LocalCharging.Credit
