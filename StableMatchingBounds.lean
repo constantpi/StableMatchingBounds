@@ -32,3 +32,4 @@ import StableMatchingBounds.BasicSavings.PointedMatching
 import StableMatchingBounds.BasicSavings.SimpleFrequency
 import StableMatchingBounds.BasicSavings.Average
 import StableMatchingBounds.Numerics.BasicSavings
+import StableMatchingBounds.BasicSavings.Bound
