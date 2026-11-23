@@ -46,3 +46,4 @@ import StableMatchingBounds.LocalCharging.TotalCredits
 import StableMatchingBounds.LocalCharging.Average
 import StableMatchingBounds.LocalCharging.Bound
 import StableMatchingBounds.Numerics.LocalCharging
+import StableMatchingBounds.LocalCharging.MainTheorem
