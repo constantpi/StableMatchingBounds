@@ -42,3 +42,4 @@ import StableMatchingBounds.LocalCharging.FourPerson.Image
 import StableMatchingBounds.LocalCharging.Recipients
 import StableMatchingBounds.LocalCharging.Assignment
 import StableMatchingBounds.LocalCharging.Load
+import StableMatchingBounds.LocalCharging.TotalCredits
