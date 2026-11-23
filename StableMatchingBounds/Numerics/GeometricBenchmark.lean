@@ -1,6 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import StableMatchingBounds.Numerics.LogApproximation
-import StableMatchingBounds.Reveal.GeometricBenchmark
+import StableMatchingBounds.GeometricBenchmark.Independent
 
 open Filter Topology Asymptotics
 

@@ -1,5 +1,5 @@
 import Mathlib.Probability.Distributions.Uniform
-import StableMatchingBounds.FiniteEntropy
+import StableMatchingBounds.Preliminaries.FiniteEntropy
 import StableMatchingBounds.Reveal
 
 open StableMatching StableMatching.SMP

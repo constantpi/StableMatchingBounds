@@ -1,6 +1,6 @@
-import StableMatchingBounds.Reveal.Random
-import StableMatchingBounds.Reveal.UnrevealedDepth
-import StableMatchingBounds.Cone.SupportSize
+import StableMatchingBounds.Reveal.PriorityMeasure
+import StableMatchingBounds.ConeCandidates.UnrevealedDepth
+import StableMatchingBounds.ConeCandidates.SupportSize
 
 open StableMatching StableMatching.SMP MeasureTheory
 open scoped ENNReal

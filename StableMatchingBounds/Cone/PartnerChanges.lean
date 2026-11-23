@@ -1,4 +1,4 @@
-import StableMatchingBounds.Boundary
+import StableMatchingBounds.Preliminaries.Boundary
 import StableMatchingBounds.Cone.Principal
 
 open StableMatching StableMatching.SMP

@@ -1,7 +1,7 @@
 import Mathlib.MeasureTheory.Integral.Prod
-import StableMatchingBounds.Reveal.DepthProbability
-import StableMatchingBounds.Reveal.GeometricBenchmark
-import StableMatchingBounds.Reveal.WitnessSeparation
+import StableMatchingBounds.ConeCandidates.DepthProbability
+import StableMatchingBounds.GeometricBenchmark.Independent
+import StableMatchingBounds.GeometricBenchmark.WitnessSeparation
 
 open StableMatching StableMatching.SMP MeasureTheory ProbabilityTheory
 open scoped ENNReal

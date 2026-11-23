@@ -1,6 +1,7 @@
-import StableMatchingBounds.Reveal.CandidateBound
-import StableMatchingBounds.Reveal.GeometricComparison
+import StableMatchingBounds.ConeCandidates.CandidateBound
+import StableMatchingBounds.GeometricBenchmark.Comparison
 import StableMatchingBounds.Numerics.GeometricBenchmark
+import StableMatchingBounds.Reveal.RandomEntropy
 
 open StableMatching StableMatching.SMP MeasureTheory ProbabilityTheory
 open scoped BigOperators

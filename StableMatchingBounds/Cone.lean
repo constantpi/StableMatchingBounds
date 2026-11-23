@@ -1,4 +1,4 @@
-import StableMatchingBounds.OutwardOrder
+import StableMatchingBounds.Preliminaries.OutwardOrder
 
 open StableMatching StableMatching.SMP
 

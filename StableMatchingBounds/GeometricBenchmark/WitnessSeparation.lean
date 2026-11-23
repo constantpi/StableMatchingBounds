@@ -1,6 +1,6 @@
 import Mathlib.MeasureTheory.Integral.Prod
-import StableMatchingBounds.Reveal.Random
-import StableMatchingBounds.Reveal.UnrevealedDepth
+import StableMatchingBounds.Reveal.PriorityMeasure
+import StableMatchingBounds.ConeCandidates.UnrevealedDepth
 
 open StableMatching StableMatching.SMP MeasureTheory ProbabilityTheory
 

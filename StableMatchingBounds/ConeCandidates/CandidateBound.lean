@@ -1,4 +1,4 @@
-import StableMatchingBounds.Reveal.UnrevealedDepth
+import StableMatchingBounds.ConeCandidates.UnrevealedDepth
 import StableMatchingBounds.Cone.PartnerChanges
 
 open StableMatching StableMatching.SMP
