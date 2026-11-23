@@ -103,6 +103,50 @@ theorem Cone.kthPrincipal_le_of_le {n : ℕ} {smp : SMP n}
     cases hσ
     exact le_rfl
 
+/-- 第 `k` 主コーンに含まれる `m` の回転は、ちょうど `k` 個である。 -/
+theorem Cone.ncard_manChain_kthPrincipal
+    {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man)
+    {k : ℕ} {K : Cone D dir}
+    (hK : Cone.kthPrincipal D dir m k = some K) :
+    ({ρ : OutwardRotation.ManChain D dir m | ρ.val ∈ K} : Set _).ncard = k := by
+  classical
+  unfold Cone.kthPrincipal at hK
+  obtain ⟨ρ, hρ, rfl⟩ := Option.map_eq_some_iff.mp hK
+  cases k with
+  | zero => simp [OutwardRotation.kthForMan] at hρ
+  | succ k =>
+    let chain := OutwardRotation.manChainList D dir m
+    change chain[k]? = some ρ at hρ
+    obtain ⟨hk, hρ⟩ := List.getElem?_eq_some_iff.mp hρ
+    have hStrict : StrictMono chain.get := fun _ _ h =>
+      (OutwardRotation.manChainList_sorted_lt D dir m).rel_get_of_lt h
+    let first (i : Fin (k + 1)) := chain.get ⟨i.val, i.isLt.trans_le (Nat.succ_le_of_lt hk)⟩
+    have hFirst : StrictMono first := fun _ _ h => hStrict h
+    have hRange : Set.range first =
+        {τ : OutwardRotation.ManChain D dir m | τ.val ∈ Cone.principal ρ.val} := by
+      ext τ
+      constructor
+      · rintro ⟨i, rfl⟩
+        change first i ≤ ρ
+        rw [← hρ]
+        exact hStrict.monotone (Nat.le_of_lt_succ i.isLt)
+      · intro hτ
+        have hMem : τ ∈ chain := by
+          letI : Fintype (OutwardRotation.ManChain D dir m) := Fintype.ofFinite _
+          simp [chain, OutwardRotation.manChainList]
+        obtain ⟨i, hi⟩ := List.mem_iff_get.mp hMem
+        have hik : i.val ≤ k := by
+          by_contra! h
+          have hlt : ρ < τ := by
+            rw [← hρ, ← hi]
+            exact hStrict h
+          exact (not_le_of_gt hlt) hτ
+        exact ⟨⟨i.val, Nat.lt_succ_of_le hik⟩, hi⟩
+    rw [← hRange]
+    simpa only [Nat.card_coe_set_eq, Nat.card_fin] using
+      Nat.card_congr (Equiv.ofInjective first hFirst.injective).symm
+
 /-- 第 `k` 主コーンの support。`k = 0` では `{m}` とする。 -/
 noncomputable def Cone.kthSupport {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) :
