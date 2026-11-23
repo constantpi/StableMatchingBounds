@@ -76,7 +76,7 @@ private theorem measurableSet_maxUnrevealedDepth_ge
       measurableSet_lt (measurable_pi_apply m) (measurable_pi_apply v.val))
 
 /-- 最大未公開深度は優先度の可測関数である。 -/
-private theorem measurable_maxUnrevealedDepth
+theorem measurable_maxUnrevealedDepth
     {n : ℕ} {smp : SMP n} (D : LowerSet (Rotation smp)) (dir : OutwardDirection)
     (m : smp.Man) : Measurable (fun U => Cone.maxUnrevealedDepth D dir U m) := by
   apply measurable_to_countable

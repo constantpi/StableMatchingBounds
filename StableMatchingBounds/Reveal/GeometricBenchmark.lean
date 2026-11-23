@@ -102,11 +102,26 @@ theorem geometricMeasure_prod_one_add_sum_eq {x : ℝ}
       congr 1
       ring
 
-/-- 固定した成功確率の下での対数の期待値を、失敗回数の和で展開する。 -/
-theorem geometricLogExpectation_eq_tsum {x : ℝ}
+/-- 固定した成功確率で現れる級数の各項は非負である。 -/
+private theorem geometricLog_term_nonneg {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) (k : ℕ) :
+    0 ≤ (k + 1 : ℝ) * x ^ 2 * (1 - x) ^ k * Real.log (k + 1 : ℝ) :=
+  mul_nonneg
+    (mul_nonneg (mul_nonneg (by positivity) (sq_nonneg x))
+      (pow_nonneg (sub_nonneg.mpr hx.2.le) _))
+    (Real.log_nonneg (le_add_of_nonneg_left (Nat.cast_nonneg k)))
+
+/-- 失敗回数の和から計算する対数は非負である。 -/
+private theorem logOneAddGeometric_nonneg (g : ℕ × ℕ) :
+    0 ≤ Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ)) :=
+  Real.log_nonneg ((le_add_of_nonneg_right (Nat.cast_nonneg g.1)).trans
+    (le_add_of_nonneg_right (Nat.cast_nonneg g.2)))
+
+/-- 固定した成功確率での対数の非負積分を級数で表す。 -/
+private theorem lintegral_logOneAddGeometric_eq_tsum {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
-    geometricLogExpectation x =
-      ∑' k : ℕ, (k + 1 : ℝ) * x ^ 2 * (1 - x) ^ k * Real.log (k + 1 : ℝ) := by
+    let γ := geometricMeasure hx.1 hx.2.le
+    (∫⁻ g : ℕ × ℕ, ENNReal.ofReal (Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ))) ∂(γ.prod γ)) =
+      ∑' k : ℕ, ENNReal.ofReal ((k + 1 : ℝ) * x ^ 2 * (1 - x) ^ k * Real.log (k + 1 : ℝ)) := by
   let μ := geometricMeasure hx.1 hx.2.le
   let total (g : ℕ × ℕ) := g.1 + g.2
   let ν := (μ.prod μ).map total
@@ -127,27 +142,35 @@ theorem geometricLogExpectation_eq_tsum {x : ℝ}
     rw [hEvent]
     simpa only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] using
       geometricMeasure_prod_one_add_sum_eq hx (k + 1) (Nat.zero_lt_succ k)
-  rw [geometricLogExpectation, dif_pos hx]
-  change (∫ g : ℕ × ℕ, Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ)) ∂(μ.prod μ)) = _
+  change (∫⁻ g : ℕ × ℕ, ENNReal.ofReal (Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ))) ∂(μ.prod μ)) = _
   have hCompose (g : ℕ × ℕ) : Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ)) = value (total g) := by
     simp only [value, total, Nat.cast_add]
     congr 1
     ring
   simp_rw [hCompose]
-  rw [← integral_map hTotal.aemeasurable hValue.aestronglyMeasurable]
-  change (∫ k, value k ∂ν) = _
-  rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall hNonneg)
-    hValue.aestronglyMeasurable, lintegral_countable']
+  rw [← lintegral_map hValue.ennreal_ofReal hTotal]
+  change (∫⁻ k, ENNReal.ofReal (value k) ∂ν) = _
+  rw [lintegral_countable']
   simp_rw [hMass]
-  rw [ENNReal.tsum_toReal_eq
-    (fun _ => ENNReal.mul_ne_top ENNReal.ofReal_ne_top ENNReal.ofReal_ne_top)]
   apply tsum_congr
   intro k
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (hNonneg k),
-    ENNReal.toReal_ofReal (mul_nonneg (mul_nonneg (by positivity) (sq_nonneg x))
-      (pow_nonneg (sub_nonneg.mpr hx.2.le) k))]
+  rw [← ENNReal.ofReal_mul (hNonneg k)]
+  congr 1
   dsimp [value]
   ring
+
+/-- 固定した成功確率の下での対数の期待値を、失敗回数の和で展開する。 -/
+theorem geometricLogExpectation_eq_tsum {x : ℝ}
+    (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
+    geometricLogExpectation x =
+      ∑' k : ℕ, (k + 1 : ℝ) * x ^ 2 * (1 - x) ^ k * Real.log (k + 1 : ℝ) := by
+  rw [geometricLogExpectation, dif_pos hx]
+  have hMeas : Measurable (fun g : ℕ × ℕ => Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ))) :=
+    Measurable.of_discrete
+  rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall logOneAddGeometric_nonneg)
+    hMeas.aestronglyMeasurable, lintegral_logOneAddGeometric_eq_tsum hx,
+    ENNReal.tsum_toReal_eq (fun _ => ENNReal.ofReal_ne_top)]
+  exact tsum_congr fun k => ENNReal.toReal_ofReal (geometricLog_term_nonneg hx k)
 
 /-- 確率質量の各項を平均する際に現れる多項式の積分。 -/
 private theorem integral_geometric_weight (k : ℕ) :
@@ -217,14 +240,6 @@ private theorem summable_geometricBenchmark_terms :
       rw [show j * j = j ^ (2 : ℝ) by rw [Real.rpow_two, pow_two], mul_div_assoc,
         ← Real.rpow_sub hj, show (1 / 2 : ℝ) - 2 = -(3 / 2) by norm_num, Real.rpow_neg hj.le]
 
-/-- 固定した成功確率で現れる級数の各項は非負である。 -/
-private theorem geometricLog_term_nonneg {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) (k : ℕ) :
-    0 ≤ (k + 1 : ℝ) * x ^ 2 * (1 - x) ^ k * Real.log (k + 1 : ℝ) :=
-  mul_nonneg
-    (mul_nonneg (mul_nonneg (by positivity) (sq_nonneg x))
-      (pow_nonneg (sub_nonneg.mpr hx.2.le) _))
-    (Real.log_nonneg (le_add_of_nonneg_left (Nat.cast_nonneg k)))
-
 /-- 成功確率を固定すると、期待値の級数は収束する。 -/
 private theorem summable_geometricLog_terms {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
     Summable (fun k : ℕ => (k + 1 : ℝ) * x ^ 2 * (1 - x) ^ k * Real.log (k + 1 : ℝ)) := by
@@ -256,6 +271,19 @@ private theorem summable_geometricLog_terms {x : ℝ} (hx : x ∈ Set.Ioo (0 : �
         (mul_nonneg (mul_nonneg hj.le (sq_nonneg x)) (pow_nonneg hq.le _))
     _ ≤ j * 1 * q ^ k * j := by gcongr
     _ = j ^ 2 * q ^ k := by ring
+
+/-- 固定した成功確率で、独立な二つの幾何分布から得た対数は可積分である。 -/
+theorem integrable_logOneAddGeometric {x : ℝ}
+    (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
+    let γ := geometricMeasure hx.1 hx.2.le
+    Integrable (fun g : ℕ × ℕ => Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ)))
+      (γ.prod γ) := by
+  have hMeas : Measurable (fun g : ℕ × ℕ => Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ))) :=
+    Measurable.of_discrete
+  refine ⟨hMeas.aestronglyMeasurable,
+    (hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall logOneAddGeometric_nonneg)).mpr ?_⟩
+  rw [lintegral_logOneAddGeometric_eq_tsum hx]
+  exact (summable_geometricLog_terms hx).tsum_ofReal_lt_top
 
 /-- 優先度についての平均は可積分で、原稿の収束級数に等しい。 -/
 private theorem geometricLogExpectation_integrable_and_average :
