@@ -5,6 +5,7 @@ import StableMatchingBounds.Reveal.Distribution
 import StableMatchingBounds.FiniteEntropy
 import StableMatchingBounds.Reveal.Entropy
 import StableMatchingBounds.Reveal.Random
+import StableMatchingBounds.Reveal.UnrevealedDepth
 import StableMatchingBounds.OutwardOrder
 import StableMatchingBounds.Cone
 import StableMatchingBounds.Cone.Principal
