@@ -180,4 +180,33 @@ theorem mul_savingDelta_le_integral_mul_pow_succ_tailDeficitWeight
       field_simp
       ring
 
+-- 原稿: lem:basic-credits-average-bound（節約量の差の計算）
+/-- 隣り合う深さでの基準節約量の差は、級数の先頭項に等しい。 -/
+theorem savingDelta_sub_succ (d : ℕ) (hd : 0 < d) :
+    savingDelta d - savingDelta (d + 1) =
+      2 * Real.log (((d : ℝ) + 1) / (d : ℝ)) /
+        (((d : ℝ) + 1) * ((d : ℝ) + 2) * ((d : ℝ) + 3)) := by
+  let term (i : ℕ) :=
+    let j : ℝ := (d : ℝ) + (i : ℝ)
+    2 * Real.log ((j + 1) / j) / ((j + 1) * (j + 2) * (j + 3))
+  have hSummable : Summable term := (integral_mul_pow_tailDeficitWeight_aux d d hd).1
+  have hTail : (∑' i : ℕ, term (i + 1)) = savingDelta (d + 1) := by
+    unfold savingDelta
+    apply tsum_congr
+    intro i
+    simp only [term, Nat.cast_add, Nat.cast_one]
+    ring_nf
+  have hSum : savingDelta d = term 0 + ∑' i : ℕ, term (i + 1) :=
+    hSummable.tsum_eq_zero_add
+  rw [hSum, hTail, add_sub_cancel_right]
+  simp [term]
+
+-- 原稿: lem:basic-credits-average-bound, lem:numerical-thresholds（証明中）
+/-- 深さ1と2の基準節約量の差。 -/
+theorem savingDelta_one_sub_two :
+    savingDelta 1 - savingDelta 2 = Real.log 2 / 12 := by
+  convert savingDelta_sub_succ 1 (by decide) using 1
+  norm_num
+  ring
+
 end StableMatchingBounds
