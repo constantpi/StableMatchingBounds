@@ -8,6 +8,7 @@ import StableMatchingBounds.Reveal.Random
 import StableMatchingBounds.Reveal.UnrevealedDepth
 import StableMatchingBounds.Reveal.CandidateBound
 import StableMatchingBounds.Reveal.DepthProbability
+import StableMatchingBounds.Reveal.GeometricBenchmark
 import StableMatchingBounds.OutwardOrder
 import StableMatchingBounds.Cone
 import StableMatchingBounds.Cone.Principal
