@@ -180,7 +180,7 @@ theorem geometricLogExpectation_eq_tsum {x : ℝ}
 
 -- 原稿: lem:geometric-expectation（証明中）
 /-- 確率質量の各項を平均する際に現れる多項式の積分。 -/
-private theorem integral_geometric_weight (k : ℕ) :
+theorem integral_geometric_weight (k : ℕ) :
     (∫ x in Set.Icc (0 : ℝ) 1, x ^ 2 * (1 - x) ^ k) =
       2 / ((k + 1 : ℝ) * (k + 2 : ℝ) * (k + 3 : ℝ)) := by
   rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le zero_le_one]
