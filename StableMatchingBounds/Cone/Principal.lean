@@ -103,4 +103,19 @@ theorem Cone.kthPrincipal_le_of_le {n : ℕ} {smp : SMP n}
     cases hσ
     exact le_rfl
 
+/-- 第 `k` 主コーンの support。`k = 0` では `{m}` とする。 -/
+noncomputable def Cone.kthSupport {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) :
+    ℕ → Option (Set smp.Man)
+  | 0 => some {m}
+  | k + 1 => (Cone.kthPrincipal D dir m (k + 1)).map Cone.support
+
+/-- 第 `k` support のサイズ。support が未定義なら無限大とする。 -/
+noncomputable def Cone.kthSupportSize {n : ℕ} {smp : SMP n}
+    (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man)
+    (k : ℕ) : ℕ∞ :=
+  match Cone.kthSupport D dir m k with
+  | some S => S.encard
+  | none => ⊤
+
 end StableMatchingBounds
