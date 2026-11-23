@@ -5,13 +5,14 @@
 
 ## 形式化の進捗
 
-第5節の $3.060^n$ 上界まで形式化しています。
+第6節の主定理まで形式化しています。$n > 0$ では安定マッチング数は $2.999^n$ 未満で、$n = 0$ を含むすべての $n$ では $2.999^n$ 以下です。
 以下の定理は `import StableMatchingBounds` で利用できます。
 
 | 上界 | 狭義（$n > 0$） | 非狭義（すべての $n$） |
 | --- | --- | --- |
 | $3.332^n$ | [`card_stableMatching_lt_pow_3332`](StableMatchingBounds/GeometricBenchmark/Bound.lean) | [`card_stableMatching_le_pow_3332`](StableMatchingBounds/GeometricBenchmark/Bound.lean) |
 | $3.060^n$ | [`card_stableMatching_lt_pow_3060`](StableMatchingBounds/BasicSavings/Bound.lean) | [`card_stableMatching_le_pow_3060`](StableMatchingBounds/BasicSavings/Bound.lean) |
+| $2.999^n$ | [`card_stableMatching_lt_pow_2999`](StableMatchingBounds/LocalCharging/MainTheorem.lean) | [`card_stableMatching_le_pow_2999`](StableMatchingBounds/LocalCharging/MainTheorem.lean) |
 
 ## 原稿との対応
 
@@ -26,6 +27,7 @@
 | [`GeometricBenchmark/`](StableMatchingBounds/GeometricBenchmark/) | §3.4 The Geometric Benchmark | 証人の分離、幾何分布との比較、基準値 $C_0$ と $3.332^n$ の上界 |
 | [`AdditiveSavings/`](StableMatchingBounds/AdditiveSavings/) | §4 Frameworks for Further Improvements: Additive Savings | 裾確率の不足分、優先度で積分した節約量 $\delta_d$、方向・深さごとの節約の加算 |
 | [`BasicSavings/`](StableMatchingBounds/BasicSavings/) | §5 The $3.060^n$ Bound | 3人のコーンの分類、simple な男性とその像、基本クレジット、印付きマッチングの全単射、$3.060^n$ の上界 |
-| [`Numerics/`](StableMatchingBounds/Numerics/) | 付録B Numerical Certificates for the Three Upper Bounds | 対数の有理数近似と、$3.332$・$3.060$ の閾値の数値証明 |
+| [`LocalCharging/`](StableMatchingBounds/LocalCharging/) | §6 The $2.999^n$ Bound | clean な4人コーンの分類、チャージ先と負荷上界、追加クレジットの平均、$2.999^n$ の上界 |
+| [`Numerics/`](StableMatchingBounds/Numerics/) | 付録A Inequalities Certifying the Credit Budgets、付録B Numerical Certificates for the Three Upper Bounds | クレジット予算の不等式、対数の有理数近似、$3.332$・$3.060$・$2.999$ の閾値の数値証明 |
 
 ビルドはリポジトリのルートで `bash ./build.sh` を実行します。
