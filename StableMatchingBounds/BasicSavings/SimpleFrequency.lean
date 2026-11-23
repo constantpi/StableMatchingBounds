@@ -87,6 +87,18 @@ private theorem expect_classI_eq_expect_classC (smp : SMP n) (dir : OutwardDirec
   rw [expect_eventIndicator, expect_eventIndicator]
   exact congrArg (fun k : ℕ => (k : ℝ) / Fintype.card (PointedMatching smp)) hCount
 
+-- 原稿: lem:additional-credits-average（image の頻度）
+/-- 各方向の image の頻度は、後退方向のクラス C の頻度に等しい。 -/
+theorem expect_mem_classI_eq_backwardCProbability
+    (smp : SMP n) (dir : OutwardDirection) :
+    letI := Classical.propDecidable
+    (𝔼 p : PointedMatching smp,
+      (if p.2 ∈ classI p.1 dir then (1 : ℝ) else 0)) =
+        backwardCProbability smp :=
+  (expect_classI_eq_expect_classC smp dir).trans
+    ((expect_classC_eq_expect_simpleBoth smp dir).trans
+      (expect_classC_eq_expect_simpleBoth smp .backward).symm)
+
 -- 原稿: lem:es-bound
 /-- Simple な方向の平均個数は二つの頻度上界を満たし、4/3 以下である。 -/
 theorem expectedSimpleDirections_bounds (smp : SMP n) :
