@@ -40,3 +40,4 @@ import StableMatchingBounds.LocalCharging.FourPerson.Minimal
 import StableMatchingBounds.LocalCharging.FourPerson.Structure
 import StableMatchingBounds.LocalCharging.FourPerson.Image
 import StableMatchingBounds.LocalCharging.Recipients
+import StableMatchingBounds.LocalCharging.Assignment
