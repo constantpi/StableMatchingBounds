@@ -1,44 +1,128 @@
 # StableMatchingBounds
 
-安定マッチング数の上界 $2.999^n$ の証明を Lean 4 で形式化するプロジェクトです。
-古典的な安定マッチング理論は `StableMatching` ライブラリを利用します。
+## Overview
 
-## 形式化の進捗
+StableMatchingBounds is a Lean 4 formalization of *A Sub-3ⁿ Upper Bound on
+the Number of Stable Matchings* by Ken-ichi Kawarabayashi, Hikaru Wada, and
+Masataka Yoneda (2026). [arXiv:2611.06604](https://arxiv.org/abs/2611.06604)
 
-第6節の主定理まで形式化しています。$n > 0$ では安定マッチング数は $2.999^n$ 未満で、$n = 0$ を含むすべての $n$ では $2.999^n$ 以下です。
-以下の定理は `import StableMatchingBounds` で利用できます。
+The project formalizes three exponential upper bounds on the number of stable
+matchings in the classical stable marriage problem with $n$ men and $n$ women
+and complete, strict preference lists. The underlying stable matching theory,
+including rotations and their correspondence with lower sets, comes from
+[StableMatchingLean](https://github.com/constantpi/StableMatchingLean).
 
-| 上界 | 狭義（$n > 0$） | 非狭義（すべての $n$） |
+## Main Results
+
+The following theorems are in the `StableMatchingBounds` namespace and are
+available through `import StableMatchingBounds`. For each base $b$, the strict
+bound $< b^n$ assumes $n > 0$. The non-strict bound $\le b^n$ holds for every
+natural number $n$, including $n = 0$.
+
+| Upper bound | Strict ($n > 0$) | Non-strict (all $n$) |
 | --- | --- | --- |
 | $3.332^n$ | [`card_stableMatching_lt_pow_3332`](StableMatchingBounds/GeometricBenchmark/Bound.lean) | [`card_stableMatching_le_pow_3332`](StableMatchingBounds/GeometricBenchmark/Bound.lean) |
 | $3.060^n$ | [`card_stableMatching_lt_pow_3060`](StableMatchingBounds/BasicSavings/Bound.lean) | [`card_stableMatching_le_pow_3060`](StableMatchingBounds/BasicSavings/Bound.lean) |
 | $2.999^n$ | [`card_stableMatching_lt_pow_2999`](StableMatchingBounds/LocalCharging/MainTheorem.lean) | [`card_stableMatching_le_pow_2999`](StableMatchingBounds/LocalCharging/MainTheorem.lean) |
 
-### 主定理の確認
+The following excerpt shows the two final theorem statements with the proof
+bodies omitted.
 
-ビルド後、リポジトリのルートで[確認スクリプト](check-main-theorem.sh)を実行します。
+```lean
+theorem card_stableMatching_lt_pow_2999
+    {n : ℕ} (smp : SMP n) (hn : 0 < n) :
+    (Fintype.card smp.StableMatching : ℝ) < (2.999 : ℝ) ^ n
+
+theorem card_stableMatching_le_pow_2999
+    {n : ℕ} (smp : SMP n) :
+    (Fintype.card smp.StableMatching : ℝ) ≤ (2.999 : ℝ) ^ n
+```
+
+## Formalization Structure
+
+The table locates the Lean definitions and proofs corresponding to the
+indicated sections of the paper. Section numbers refer to
+[arXiv:2611.06604v1](https://arxiv.org/html/2611.06604v1).
+
+| Lean source | Paper section | Formalized material |
+| --- | --- | --- |
+| [`Preliminaries/`](StableMatchingBounds/Preliminaries/) | §2 Preliminaries (§2.3–§2.5) | Boundaries of lower sets, outward orders, and entropy of finite distributions |
+| [`Reveal.lean`](StableMatchingBounds/Reveal.lean) | §3.1 The PP22 Approach and Its Limitation | Reveal priorities, reveal histories, and candidate sets and counts for boundary values |
+| [`Reveal/`](StableMatchingBounds/Reveal/) | §3.1 The PP22 Approach and Its Limitation | Priority distributions, conditional entropy, and bounds in terms of candidate counts |
+| [`Cone.lean`](StableMatchingBounds/Cone.lean) | §3.2 Cones and Supports | Definitions of cones and supports |
+| [`Cone/`](StableMatchingBounds/Cone/) | §3.2 Cones and Supports, §2.4 Outward Orders | Principal cones, nesting of supports, execution of cones, and partner changes |
+| [`ConeCandidates/`](StableMatchingBounds/ConeCandidates/) | §3.3 Bounding Number of Candidates Using Cones | Maximum unrevealed depth, candidate-count bounds, lower bounds on support size, and depth tail probabilities |
+| [`GeometricBenchmark/`](StableMatchingBounds/GeometricBenchmark/) | §3.4 The Geometric Benchmark | Witness separation, comparison with geometric distributions, the benchmark $C_0$, and the $3.332^n$ bound |
+| [`AdditiveSavings/`](StableMatchingBounds/AdditiveSavings/) | §4 Frameworks for Further Improvements: Additive Savings | Tail-probability deficits, savings $\delta_d$ integrated over reveal priorities, and additivity across directions and depths |
+| [`BasicSavings/`](StableMatchingBounds/BasicSavings/) | §5 The $3.060^n$ Bound | Three-person cones, simple men and their images, basic credits, a bijection between pointed matchings, and the $3.060^n$ bound |
+| [`LocalCharging/`](StableMatchingBounds/LocalCharging/) | §6 The $2.999^n$ Bound | Clean four-person cones, charge recipients and load bounds, averaging of additional credits, and the $2.999^n$ bound |
+| [`Numerics/`](StableMatchingBounds/Numerics/) | Appendix A (Credit Budgets) and Appendix B (Numerical Certificates) | Credit-budget inequalities, rational logarithm bounds, and numerical certificates for the three upper bounds |
+
+## Numerical Certificates
+
+[LogApproximation.lean](StableMatchingBounds/Numerics/LogApproximation.lean)
+proves upper and lower rational bounds on `Real.log` for rational inputs
+greater than one. The bounds use a truncated series and an explicit
+geometric bound on its remainder.
+[CreditBudgets.lean](StableMatchingBounds/Numerics/CreditBudgets.lean) proves
+the inequalities from Appendix A used to justify credit assignments and
+averaging in the local charging argument.
+
+The Appendix B certificates bound the geometric benchmark $C_0$ and its
+variants after subtracting basic and additional savings. Lean checks the
+finite comparisons with exact rational arithmetic using `norm_num` and proves
+the resulting real inequalities against $\log 3.332$, $\log 3.060$, and
+$\log 2.999$. The three counting theorems combine these inequalities with
+logarithmic bounds on the number of stable matchings and use monotonicity of
+the logarithm to obtain the stated powers.
+[Geometric benchmark](StableMatchingBounds/Numerics/GeometricBenchmark.lean) ·
+[Basic savings](StableMatchingBounds/Numerics/BasicSavings.lean) ·
+[Local charging](StableMatchingBounds/Numerics/LocalCharging.lean)
+
+## Installation and Building
+
+The project uses Lean v4.22.0 and Mathlib v4.22.0. Install Git and the Lean
+toolchain manager [Elan](https://github.com/leanprover/elan). The repository's
+[lean-toolchain](lean-toolchain) selects the Lean version.
+
+```bash
+git clone https://github.com/constantpi/StableMatchingBounds.git
+cd StableMatchingBounds
+lake exe cache get
+bash ./build.sh
+```
+
+`lake exe cache get` downloads Mathlib's official precompiled artifacts.
+The [build script](build.sh) runs Lake to build the library. Use
+`import StableMatchingBounds` to access the results. The
+[Lake configuration](lakefile.lean) pins the StableMatchingLean dependency to
+commit `f1e8080f778e0f9a7fb29e7db736823faebabf54`.
+
+## Verifying the Main Theorem
+
+After building, run the [main theorem inspection script](check-main-theorem.sh)
+from the repository root.
 
 ```bash
 bash ./check-main-theorem.sh
 ```
 
-狭義・非狭義の両定理について、暗黙引数を含む引数、仮定、結論と、証明が依存する公理を表示します。
-問題の条件を表す `SMP n` の構造も表示します。
+The script displays both theorem statements, including implicit arguments and
+hypotheses, their transitive axiom dependencies, and the definition of
+`StableMatching.SMP`. Building type-checks the proofs. Inspecting the
+statements and instance definition lets readers compare the formal claims
+and assumptions with the paper.
 
-## 原稿との対応
+The same queries can be run in a Lean file after importing the project.
 
-| パス | 原稿の節 | 主な内容 |
-| --- | --- | --- |
-| [`Preliminaries/`](StableMatchingBounds/Preliminaries/) | §2 Preliminaries（§2.3–§2.5） | 下方閉集合の境界、外向き順序、有限分布のエントロピー |
-| [`Reveal.lean`](StableMatchingBounds/Reveal.lean) | §3.1 The PP22 Approach and Its Limitation | 公開優先度、公開履歴、境界値の候補集合と候補数 |
-| [`Reveal/`](StableMatchingBounds/Reveal/) | §3.1 The PP22 Approach and Its Limitation | 優先度の確率分布、条件付きエントロピー、候補数による上界 |
-| [`Cone.lean`](StableMatchingBounds/Cone.lean) | §3.2 Cones and Supports | コーンと support の基本定義 |
-| [`Cone/`](StableMatchingBounds/Cone/) | §3.2 Cones and Supports、§2.4 Outward Orders | 主コーンと support の入れ子性、コーンの実行、相手の変化 |
-| [`ConeCandidates/`](StableMatchingBounds/ConeCandidates/) | §3.3 Bounding Number of Candidates Using Cones | 最大未公開深度、候補数の上界、support のサイズ下界、深度の裾確率 |
-| [`GeometricBenchmark/`](StableMatchingBounds/GeometricBenchmark/) | §3.4 The Geometric Benchmark | 証人の分離、幾何分布との比較、基準値 $C_0$ と $3.332^n$ の上界 |
-| [`AdditiveSavings/`](StableMatchingBounds/AdditiveSavings/) | §4 Frameworks for Further Improvements: Additive Savings | 裾確率の不足分、優先度で積分した節約量 $\delta_d$、方向・深さごとの節約の加算 |
-| [`BasicSavings/`](StableMatchingBounds/BasicSavings/) | §5 The $3.060^n$ Bound | 3人のコーンの分類、simple な男性とその像、基本クレジット、印付きマッチングの全単射、$3.060^n$ の上界 |
-| [`LocalCharging/`](StableMatchingBounds/LocalCharging/) | §6 The $2.999^n$ Bound | clean な4人コーンの分類、チャージ先と負荷上界、追加クレジットの平均、$2.999^n$ の上界 |
-| [`Numerics/`](StableMatchingBounds/Numerics/) | 付録A Inequalities Certifying the Credit Budgets、付録B Numerical Certificates for the Three Upper Bounds | クレジット予算の不等式、対数の有理数近似、$3.332$・$3.060$・$2.999$ の閾値の数値証明 |
+```lean
+import StableMatchingBounds
 
-ビルドはリポジトリのルートで `bash ./build.sh` を実行します。
+#check @StableMatchingBounds.card_stableMatching_lt_pow_2999
+#check @StableMatchingBounds.card_stableMatching_le_pow_2999
+
+#print axioms StableMatchingBounds.card_stableMatching_lt_pow_2999
+#print axioms StableMatchingBounds.card_stableMatching_le_pow_2999
+
+#print StableMatching.SMP
+```
