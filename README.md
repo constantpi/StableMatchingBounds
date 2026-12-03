@@ -98,22 +98,31 @@ The [build script](build.sh) runs Lake to build the library. Use
 [Lake configuration](lakefile.lean) pins the StableMatchingLean dependency to
 commit `6e3960dd412e4a078cbaa539a7d3253a380c9bc1`.
 
-## Verifying the Main Theorem
+## Verification
 
-After building, run the [main theorem inspection script](check-main-theorem.sh)
-from the repository root.
+After building, run the following checks from the repository root.
 
 ```bash
+bash ./check-imports.sh
+bash ./check-axioms.sh
 bash ./check-main-theorem.sh
 ```
 
-The script displays both theorem statements, including implicit arguments and
-hypotheses, their transitive axiom dependencies, and the definition of
-`StableMatching.SMP`. Building type-checks the proofs. Inspecting the
-statements and instance definition lets readers compare the formal claims
-and assumptions with the paper.
+- [`check-imports.sh`](check-imports.sh) checks that all library source modules
+  are reachable from the root module.
+- [`check-axioms.sh`](check-axioms.sh) checks build diagnostics for unfinished
+  proofs and audits the transitive axiom dependencies of all
+  StableMatchingBounds declarations, including dependencies through external
+  libraries. It allows only `propext`, `Classical.choice`, and `Quot.sound`.
+  For standalone `example` commands, detection relies on Lean emitting an
+  unfinished-proof warning. StableMatchingLean is pinned to the verified commit
+  listed above.
+- [`check-main-theorem.sh`](check-main-theorem.sh) checks all six main theorems
+  against their expected types and prints their axiom dependencies,
+  foundational definitions, and key lemmas for the numerical certificates.
 
-The same queries can be run in a Lean file after importing the project.
+The following Lean example reproduces the part of the main theorem check
+that inspects the two $2.999^n$ bounds and the definition of `SMP`.
 
 ```lean
 import StableMatchingBounds
@@ -126,6 +135,9 @@ import StableMatchingBounds
 
 #print StableMatching.SMP
 ```
+
+[GitHub Actions](https://github.com/constantpi/StableMatchingBounds/actions)
+automatically builds the project and runs all three checks.
 
 ## Citation
 
