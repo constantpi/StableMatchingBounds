@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+type: software
+title: StableMatchingBounds
+authors:
+  - given-names: Hikaru
+    family-names: Wada
+repository-code: https://github.com/constantpi/StableMatchingBounds
+license: Apache-2.0
+message: "If you use this formalization in your research, please cite the paper listed under preferred-citation."
+preferred-citation:
+  type: article
+  title: "A Sub-3ⁿ Upper Bound on the Number of Stable Matchings"
+  authors:
+    - given-names: Ken-ichi
+      family-names: Kawarabayashi
+    - given-names: Hikaru
+      family-names: Wada
+    - given-names: Masataka
+      family-names: Yoneda
+  journal: "arXiv preprint arXiv:2611.06604"
+  year: 2026
+  identifiers:
+    - type: other
+      value: "arXiv:2611.06604"
+      description: "arXiv preprint (cs.DS)"
+  url: https://arxiv.org/abs/2611.06604
