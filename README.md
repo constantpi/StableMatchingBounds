@@ -96,7 +96,7 @@ bash ./build.sh
 The [build script](build.sh) runs Lake to build the library. Use
 `import StableMatchingBounds` to access the results. The
 [Lake configuration](lakefile.lean) pins the StableMatchingLean dependency to
-commit `f1e8080f778e0f9a7fb29e7db736823faebabf54`.
+commit `6e3960dd412e4a078cbaa539a7d3253a380c9bc1`.
 
 ## Verifying the Main Theorem
 
