@@ -81,8 +81,9 @@ the logarithm to obtain the stated powers.
 
 ## Installation and Building
 
-The project uses Lean v4.22.0 and Mathlib v4.22.0. Install Git and the Lean
-toolchain manager [Elan](https://github.com/leanprover/elan). The repository's
+StableMatchingBounds 0.2.0 uses Lean v4.33.1 and Mathlib commit
+`0df444a360eaa60ab8c11dca51a86af692955474`. Install Git and the Lean toolchain
+manager [Elan](https://github.com/leanprover/elan). The repository's
 [lean-toolchain](lean-toolchain) selects the Lean version.
 
 ```bash
@@ -95,8 +96,9 @@ bash ./build.sh
 `lake exe cache get` downloads Mathlib's official precompiled artifacts.
 The [build script](build.sh) runs Lake to build the library. Use
 `import StableMatchingBounds` to access the results. The
-[Lake configuration](lakefile.lean) pins the StableMatchingLean dependency to
-commit `6e3960dd412e4a078cbaa539a7d3253a380c9bc1`.
+[Lake configuration](lakefile.lean) pins StableMatchingLean to `v0.2.0`,
+which supplies the Mathlib dependency. The exact revisions are recorded in
+[lake-manifest.json](lake-manifest.json).
 
 ## Verification
 
@@ -115,7 +117,7 @@ bash ./check-main-theorem.sh
   StableMatchingBounds declarations, including dependencies through external
   libraries. It allows only `propext`, `Classical.choice`, and `Quot.sound`.
   For standalone `example` commands, detection relies on Lean emitting an
-  unfinished-proof warning. StableMatchingLean is pinned to the verified commit
+  unfinished-proof warning. StableMatchingLean is pinned to the verified version
   listed above.
 - [`check-main-theorem.sh`](check-main-theorem.sh) checks all six main theorems
   against their expected types and prints their axiom dependencies,
