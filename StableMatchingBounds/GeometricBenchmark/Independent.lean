@@ -14,7 +14,7 @@ namespace StableMatchingBounds
 /-- 成功確率 `x` を固定したときの `log (1 + G₁ + G₂)` の期待値。 -/
 noncomputable def geometricLogExpectation (x : ℝ) : ℝ :=
   if hx : x ∈ Set.Ioo (0 : ℝ) 1 then
-    let μ := geometricMeasure hx.1 hx.2.le
+    let μ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
     (μ.prod μ)[fun g : ℕ × ℕ => Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ))]
   else 0
 
@@ -27,42 +27,48 @@ noncomputable def geometricBenchmarkC0 : ℝ :=
 /-- 幾何分布における失敗回数 `k` の確率質量。 -/
 private theorem geometricMeasure_singleton {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) (k : ℕ) :
-    geometricMeasure hx.1 hx.2.le {k} = ENNReal.ofReal ((1 - x) ^ k * x) := by
-  rw [geometricMeasure, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton k)]
-  rfl
+    geometricMeasure ⟨x, hx.1.le, hx.2.le⟩ {k} = ENNReal.ofReal ((1 - x) ^ k * x) := by
+  exact ProbabilityTheory.geometricMeasure_singleton
+    (p := ⟨x, hx.1.le, hx.2.le⟩) (fun h => hx.1.ne' (congrArg Subtype.val h)) k
 
 -- 原稿: §3.4（独立な場合の幾何分布の裾確率）
 /-- 幾何分布で失敗回数が `k` 以上になる確率。 -/
 theorem geometricMeasure_Ici {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) (k : ℕ) :
-    geometricMeasure hx.1 hx.2.le (Set.Ici k) =
+    geometricMeasure ⟨x, hx.1.le, hx.2.le⟩ (Set.Ici k) =
       ENNReal.ofReal ((1 - x) ^ k) := by
-  let pmf := geometricPMF hx.1 hx.2.le
+  let μ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
+  letI : IsProbabilityMeasure μ := inferInstance
   let shift : ℕ ≃ (Set.Ici k : Set ℕ) :=
     { toFun := fun j => ⟨k + j, Nat.le_add_right k j⟩
       invFun := fun j => j.val - k
       left_inv := fun j => Nat.add_sub_cancel_left k j
       right_inv := fun j => Subtype.ext (Nat.add_sub_of_le j.property) }
-  change pmf.toMeasure (Set.Ici k) = _
-  rw [PMF.toMeasure_apply _ measurableSet_Ici, ← tsum_subtype]
-  rw [← shift.tsum_eq (fun j : Set.Ici k => pmf j.val)]
-  have hShift (j : ℕ) : pmf (shift j).val =
-      ENNReal.ofReal ((1 - x) ^ k) * pmf j := by
+  have hMass (j : ℕ) : μ {j} = ENNReal.ofReal ((1 - x) ^ j * x) :=
+    geometricMeasure_singleton hx j
+  have hTotal : (∑' j : ℕ, μ {j}) = 1 := by
+    simpa only [Set.indicator_univ, measure_univ] using
+      μ.tsum_indicator_apply_singleton Set.univ MeasurableSet.univ
+  change μ (Set.Ici k) = _
+  rw [← μ.tsum_indicator_apply_singleton _ measurableSet_Ici, ← tsum_subtype,
+    ← shift.tsum_eq (fun j : Set.Ici k => μ {j.val})]
+  have hShift (j : ℕ) : μ {(shift j).val} = ENNReal.ofReal ((1 - x) ^ k) * μ {j} := by
+    rw [hMass, hMass]
     change ENNReal.ofReal ((1 - x) ^ (k + j) * x) =
       ENNReal.ofReal ((1 - x) ^ k) * ENNReal.ofReal ((1 - x) ^ j * x)
     rw [pow_add, mul_assoc, ENNReal.ofReal_mul (pow_nonneg (sub_nonneg.mpr hx.2.le) _)]
   simp_rw [hShift]
-  rw [ENNReal.tsum_mul_left, pmf.hasSum_coe_one.tsum_eq, mul_one]
+  rw [ENNReal.tsum_mul_left, hTotal, mul_one]
 
 -- 原稿: lem:geometric-expectation（証明中）
 /-- 二つの独立な幾何分布について、1 と両方の失敗回数の和の確率質量。 -/
 theorem geometricMeasure_prod_one_add_sum_eq {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) (j : ℕ) (hj : 0 < j) :
-    let μ := geometricMeasure hx.1 hx.2.le
+    let μ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
     (μ.prod μ) {g : ℕ × ℕ | 1 + g.1 + g.2 = j} =
       ENNReal.ofReal ((j : ℝ) * x ^ 2 * (1 - x) ^ (j - 1)) := by
-  let μ := geometricMeasure hx.1 hx.2.le
-  letI : IsProbabilityMeasure μ := isProbabilityMeasureGeometric hx.1 hx.2.le
+  let μ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
+  letI : IsProbabilityMeasure μ := inferInstance
   let cell (a : ℕ) : Set (ℕ × ℕ) := {(a, j - 1 - a)}
   have hEvent : {g : ℕ × ℕ | 1 + g.1 + g.2 = j} =
       ⋃ a ∈ Finset.range j, cell a := by
@@ -85,8 +91,8 @@ theorem geometricMeasure_prod_one_add_sum_eq {x : ℝ}
     have ha' := Finset.mem_range.mp ha
     change (μ.prod μ) ({(a, j - 1 - a)} : Set (ℕ × ℕ)) = _
     rw [← Set.singleton_prod_singleton, Measure.prod_prod]
-    change (geometricMeasure hx.1 hx.2.le {a}) *
-      (geometricMeasure hx.1 hx.2.le {j - 1 - a}) = _
+    change (geometricMeasure ⟨x, hx.1.le, hx.2.le⟩ {a}) *
+      (geometricMeasure ⟨x, hx.1.le, hx.2.le⟩ {j - 1 - a}) = _
     rw [geometricMeasure_singleton hx, geometricMeasure_singleton hx,
       ← ENNReal.ofReal_mul (mul_nonneg (pow_nonneg (sub_nonneg.mpr hx.2.le) _) hx.1.le)]
     congr 1
@@ -124,10 +130,10 @@ private theorem logOneAddGeometric_nonneg (g : ℕ × ℕ) :
 /-- 固定した成功確率での対数の非負積分を級数で表す。 -/
 private theorem lintegral_logOneAddGeometric_eq_tsum {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
-    let γ := geometricMeasure hx.1 hx.2.le
+    let γ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
     (∫⁻ g : ℕ × ℕ, ENNReal.ofReal (Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ))) ∂(γ.prod γ)) =
       ∑' k : ℕ, ENNReal.ofReal ((k + 1 : ℝ) * x ^ 2 * (1 - x) ^ k * Real.log (k + 1 : ℝ)) := by
-  let μ := geometricMeasure hx.1 hx.2.le
+  let μ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
   let total (g : ℕ × ℕ) := g.1 + g.2
   let ν := (μ.prod μ).map total
   let value (k : ℕ) := Real.log (k + 1 : ℝ)
@@ -283,7 +289,7 @@ private theorem summable_geometricLog_terms {x : ℝ} (hx : x ∈ Set.Ioo (0 : �
 /-- 固定した成功確率で、独立な二つの幾何分布から得た対数は可積分である。 -/
 theorem integrable_logOneAddGeometric {x : ℝ}
     (hx : x ∈ Set.Ioo (0 : ℝ) 1) :
-    let γ := geometricMeasure hx.1 hx.2.le
+    let γ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
     Integrable (fun g : ℕ × ℕ => Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ)))
       (γ.prod γ) := by
   have hMeas : Measurable (fun g : ℕ × ℕ => Real.log (1 + (g.1 : ℝ) + (g.2 : ℝ))) :=
@@ -343,7 +349,6 @@ private theorem geometricLogExpectation_integrable_and_average :
     have h2 : (k + 2 : ℝ) ≠ 0 := by positivity
     have h3 : (k + 3 : ℝ) ≠ 0 := by positivity
     field_simp
-    ring
   have hLIntegral :
       (∫⁻ x, ENNReal.ofReal (geometricLogExpectation x) ∂μ) =
         ENNReal.ofReal geometricBenchmarkC0 := by

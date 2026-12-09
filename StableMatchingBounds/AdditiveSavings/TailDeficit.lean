@@ -19,7 +19,7 @@ noncomputable def tailProbabilityDeficit {n : ℕ} {smp : SMP n}
 /-- 幾何分布に関する深さ `k` の対数の増分の期待値。 -/
 noncomputable def tailDeficitWeight (x : ℝ) (k : ℕ) : ℝ :=
   if hx : x ∈ Set.Ioo (0 : ℝ) 1 then
-    (geometricMeasure hx.1 hx.2.le)[fun g : ℕ =>
+    (geometricMeasure ⟨x, hx.1.le, hx.2.le⟩)[fun g : ℕ =>
       Real.log (((g : ℝ) + k + 1) / ((g : ℝ) + k))]
   else 0
 
@@ -68,8 +68,8 @@ theorem tailDeficitWeight_bounds
     {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) {k : ℕ} (hk : 0 < k) :
     0 ≤ tailDeficitWeight x k ∧ tailDeficitWeight x k ≤ Real.log 2 := by
   rw [tailDeficitWeight, dif_pos hx]
-  let μ := geometricMeasure hx.1 hx.2.le
-  letI : IsProbabilityMeasure μ := isProbabilityMeasureGeometric hx.1 hx.2.le
+  let μ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
+  letI : IsProbabilityMeasure μ := inferInstance
   refine ⟨integral_nonneg (fun g => (logRatio_bounds hk g).1), ?_⟩
   have h := integral_mono (integrable_logRatio μ hk)
     (integrable_const (Real.log 2)) (fun g => (logRatio_bounds hk g).2)
@@ -83,16 +83,15 @@ theorem tailDeficitWeight_eq_tsum
       ∑' g : ℕ, x * (1 - x) ^ g *
         Real.log (((g : ℝ) + k + 1) / ((g : ℝ) + k)) := by
   rw [tailDeficitWeight, dif_pos hx]
-  let μ := geometricMeasure hx.1 hx.2.le
-  letI : IsProbabilityMeasure μ := isProbabilityMeasureGeometric hx.1 hx.2.le
+  let μ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
+  letI : IsProbabilityMeasure μ := inferInstance
   change (∫ g : ℕ, Real.log (((g : ℝ) + k + 1) / ((g : ℝ) + k)) ∂μ) = _
   rw [integral_countable' (integrable_logRatio μ hk)]
   apply tsum_congr
   intro g
   have hMass : μ {g} = ENNReal.ofReal ((1 - x) ^ g * x) := by
-    change (geometricPMF hx.1 hx.2.le).toMeasure {g} = _
-    rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
-    rfl
+    exact ProbabilityTheory.geometricMeasure_singleton
+      (p := ⟨x, hx.1.le, hx.2.le⟩) (fun h => hx.1.ne' (congrArg Subtype.val h)) g
   rw [smul_eq_mul, Measure.real_def, hMass,
     ENNReal.toReal_ofReal (mul_nonneg (pow_nonneg (sub_nonneg.mpr hx.2.le) _) hx.1.le),
     mul_comm ((1 - x) ^ g) x]

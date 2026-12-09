@@ -57,10 +57,9 @@ private theorem log_one_add_le_cubic {x : ℝ} (hx : 0 ≤ x) :
     have hLog := ((hasDerivAt_id y).const_add 1).log (show 1 + y ≠ 0 by positivity)
     have hPoly := ((hasDerivAt_id y).sub ((hasDerivAt_pow 2 y).div_const 2)).add
       ((hasDerivAt_pow 3 y).div_const 3)
-    convert hPoly.sub hLog using 1
+    convert hPoly.sub hLog using 1 <;> try rfl
     simp only [id_eq, Nat.cast_ofNat, Nat.reduceSub, pow_one]
-    field_simp
-    ring
+    field_simp <;> ring
   have hMono : MonotoneOn f (Set.Ici 0) := by
     apply monotoneOn_of_deriv_nonneg (convex_Ici 0)
     · intro y hy

@@ -178,7 +178,6 @@ theorem mul_savingDelta_le_integral_mul_pow_succ_tailDeficitWeight
         show (d : ℝ) + 1 + i + 2 = j + 3 by dsimp [j]; ring,
         show (d : ℝ) + 1 + i + 3 = j + 4 by dsimp [j]; ring]
       field_simp
-      ring
 
 /-- 正の深さにおける基準節約量の級数は収束する。 -/
 theorem summable_savingDelta_terms (d : ℕ) (hd : 0 < d) :

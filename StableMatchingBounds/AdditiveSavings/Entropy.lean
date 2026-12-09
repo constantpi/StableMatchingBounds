@@ -60,11 +60,11 @@ private theorem tailDeficitWeight_le_integral_logRatio_of_tail_le
     {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1) {k : ℕ} (hk : 0 < k)
     (ν : Measure ℕ) [IsProbabilityMeasure ν]
     (hTail : ∀ j : ℕ, ν (Set.Ici (j + 1)) ≤
-      geometricMeasure hx.1 hx.2.le (Set.Ici (j + 1))) :
+      geometricMeasure ⟨x, hx.1.le, hx.2.le⟩ (Set.Ici (j + 1))) :
     tailDeficitWeight x k ≤
       ν[fun g : ℕ => Real.log (((g : ℝ) + k + 1) / ((g : ℝ) + k))] := by
-  let γ := geometricMeasure hx.1 hx.2.le
-  letI : IsProbabilityMeasure γ := isProbabilityMeasureGeometric hx.1 hx.2.le
+  let γ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
+  letI : IsProbabilityMeasure γ := inferInstance
   let ratio (g : ℕ) := ((g : ℝ) + k + 1) / ((g : ℝ) + k)
   let logRatio (g : ℕ) := Real.log (ratio g)
   let complement (g : ℕ) := Real.log 2 - logRatio g
@@ -87,7 +87,8 @@ private theorem tailDeficitWeight_le_integral_logRatio_of_tail_le
     apply sub_le_sub_left
     apply Real.log_le_log (zero_lt_one.trans_le (hRatioGe b))
     rw [hRewrite, hRewrite]
-    exact add_le_add_left (one_div_le_one_div_of_le (hDenom a) (by linarith)) _
+    have hDenomLe : (a : ℝ) + k ≤ (b : ℝ) + k := by linarith
+    exact add_le_add_right (one_div_le_one_div_of_le (hDenom a) hDenomLe) 1
   have hLogInt (ρ : Measure ℕ) [IsProbabilityMeasure ρ] : Integrable logRatio ρ := by
     have hMeas : Measurable logRatio := Measurable.of_discrete
     apply (integrable_const (Real.log 2)).mono' hMeas.aestronglyMeasurable
@@ -148,7 +149,7 @@ private theorem integrable_natCast_of_geometric_tail
     {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1)
     (μ : Measure ℕ) [IsProbabilityMeasure μ]
     (hTail : ∀ k : ℕ, μ (Set.Ici (k + 1)) ≤
-      geometricMeasure hx.1 hx.2.le (Set.Ici (k + 1))) :
+      geometricMeasure ⟨x, hx.1.le, hx.2.le⟩ (Set.Ici (k + 1))) :
     Integrable (fun k : ℕ => (k : ℝ)) μ := by
   have hMeas : Measurable (fun k : ℕ => (k : ℝ)) := Measurable.of_discrete
   have hNonneg : 0 ≤ᵐ[μ] (fun k : ℕ => (k : ℝ)) :=
@@ -195,15 +196,15 @@ private theorem weightedDeficit_le_integral_prod_sub
     {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) 1)
     (μ ν : Measure ℕ) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hμ : ∀ k : ℕ, μ (Set.Ici (k + 1)) ≤
-      geometricMeasure hx.1 hx.2.le (Set.Ici (k + 1)))
+      geometricMeasure ⟨x, hx.1.le, hx.2.le⟩ (Set.Ici (k + 1)))
     (hν : ∀ k : ℕ, ν (Set.Ici (k + 1)) ≤
-      geometricMeasure hx.1 hx.2.le (Set.Ici (k + 1))) :
-    let γ := geometricMeasure hx.1 hx.2.le
+      geometricMeasure ⟨x, hx.1.le, hx.2.le⟩ (Set.Ici (k + 1))) :
+    let γ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
     let score (z : ℕ × ℕ) := Real.log (1 + (z.1 : ℝ) + (z.2 : ℝ))
     (∑' k : ℕ, (γ.real (Set.Ici (k + 1)) - μ.real (Set.Ici (k + 1))) *
       tailDeficitWeight x (k + 1)) ≤ (γ.prod ν)[score] - (μ.prod ν)[score] := by
-  let γ := geometricMeasure hx.1 hx.2.le
-  letI : IsProbabilityMeasure γ := isProbabilityMeasureGeometric hx.1 hx.2.le
+  let γ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
+  letI : IsProbabilityMeasure γ := inferInstance
   let score (z : ℕ × ℕ) := Real.log (1 + (z.1 : ℝ) + (z.2 : ℝ))
   let f (a : ℕ) := ν[fun b : ℕ => score (a, b)]
   let deficit (k : ℕ) := γ.real (Set.Ici (k + 1)) - μ.real (Set.Ici (k + 1))
@@ -279,7 +280,7 @@ theorem expected_logOneAddDepths_le_geometricLogExpectation_sub_tailDeficits
           tailProbabilityDeficit D .forward m x (k + 1)) *
             tailDeficitWeight x (k + 1) := by
   let μ := revealPriorityMeasureWithFixed m x
-  let γ := geometricMeasure hx.1 hx.2.le
+  let γ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
   let depth (dir : OutwardDirection) (U : RevealPriority smp) :=
     Cone.maxUnrevealedDepth D dir U m
   let law (dir : OutwardDirection) := μ.map (depth dir)
@@ -288,7 +289,7 @@ theorem expected_logOneAddDepths_le_geometricLogExpectation_sub_tailDeficits
     tailProbabilityDeficit D dir m x (k + 1) * tailDeficitWeight x (k + 1)
   have hDepthMeas (dir : OutwardDirection) : Measurable (depth dir) :=
     measurable_maxUnrevealedDepth D dir m
-  letI : IsProbabilityMeasure γ := isProbabilityMeasureGeometric hx.1 hx.2.le
+  letI : IsProbabilityMeasure γ := inferInstance
   letI (dir : OutwardDirection) : IsProbabilityMeasure (law dir) := by
     constructor
     change (μ.map (depth dir)) Set.univ = 1
@@ -297,7 +298,7 @@ theorem expected_logOneAddDepths_le_geometricLogExpectation_sub_tailDeficits
   have hHy : 0 ≤ 1 - x := sub_nonneg.mpr hx.2.le
   have hTail (dir : OutwardDirection) (k : ℕ) :
       (law dir) (Set.Ici (k + 1)) ≤ γ (Set.Ici (k + 1)) := by
-    change (μ.map (depth dir)) (Set.Ici (k + 1)) ≤ geometricMeasure hx.1 hx.2.le (Set.Ici (k + 1))
+    change (μ.map (depth dir)) (Set.Ici (k + 1)) ≤ geometricMeasure ⟨x, hx.1.le, hx.2.le⟩ (Set.Ici (k + 1))
     rw [Measure.map_apply (hDepthMeas dir) measurableSet_Ici, geometricMeasure_Ici hx,
       ENNReal.ofReal_pow hHy]
     exact (measure_maxUnrevealedDepth_ge_withFixed D dir m x hx (k + 1) (Nat.zero_lt_succ k)).2

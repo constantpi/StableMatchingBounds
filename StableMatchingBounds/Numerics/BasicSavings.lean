@@ -90,7 +90,7 @@ theorem partialSum_add_remainder_lt_savingDelta_two (N : ℕ) (hN : 2 ≤ N) :
     have hLog : 1 / (j + 1) ≤ Real.log (1 + 1 / j) := by
       have hPos : 0 < 1 + 1 / j := by positivity
       have hRatio : 1 - (1 + 1 / j)⁻¹ = 1 / (j + 1) := by
-        field_simp
+        field_simp <;> ring
       simpa only [hRatio] using Real.one_sub_inv_le_log_of_pos hPos
     have hInv : 1 / (j + 4) < 1 / (j + 1) :=
       one_div_lt_one_div_of_lt (by positivity) (by linarith)
@@ -99,15 +99,14 @@ theorem partialSum_add_remainder_lt_savingDelta_two (N : ℕ) (hN : 2 ≤ N) :
     rw [hIndex]
     rw [show 2 / ((j + 1) * (j + 2) * (j + 3) * (j + 4)) =
         (2 * (1 / (j + 4))) / ((j + 1) * (j + 2) * (j + 3)) by
-          field_simp
-          ring_nf]
+          field_simp]
     exact div_lt_div_of_pos_right
       (mul_lt_mul_of_pos_left (hInv.trans_le hLog) (by norm_num)) (by positivity)
   have hRemainder := Summable.tsum_lt_tsum (i := 0) (fun i => (hStrict i).le) (hStrict 0)
     hBound.summable hTail
   rw [hBound.tsum_eq] at hRemainder
   rw [hTotal, ← hSummable.sum_add_tsum_nat_add (N - 1)]
-  exact add_lt_add_left hRemainder _
+  exact add_lt_add_right hRemainder _
 
 -- 原稿: lem:numerical-thresholds（証明中の Q_k）
 /-- 付録Bの有理数上界 Q_k。共通する対数の係数をまとめた上で近似する。 -/
@@ -166,7 +165,6 @@ theorem geometricBenchmarkC0_sub_mul_savingDelta_two_lt_upperCertificate
     simp only [geometricTerm, deltaTerm, coefficient, Nat.cast_add, Nat.cast_one]
     rw [show (i : ℝ) + 1 + 1 = (i : ℝ) + 2 by ring]
     field_simp
-    ring
   have hCombined : geometricBenchmarkC0 - (k : ℝ) * savingDelta 2 <
       (2 / 3 : ℝ) * Real.log 2 +
         (∑ i ∈ Finset.range 23,

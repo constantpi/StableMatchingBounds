@@ -50,7 +50,7 @@ private theorem exists_integrand_for_supportSizeSaving
         (tailDeficitWeight_bounds hx hd).1
     · rw [supportSizeSaving, if_pos hThree, integral_add hBase hExtra, hBaseIntegral,
         add_mul, one_mul]
-      exact add_le_add_left (mul_savingDelta_le_integral_mul_pow_succ_tailDeficitWeight d hd) _
+      exact add_le_add_right (mul_savingDelta_le_integral_mul_pow_succ_tailDeficitWeight d hd) _
   · by_cases hTwo : ((d + 2 : ℕ) : ℕ∞) ≤ Cone.kthSupportSize D dir m d
     · refine ⟨base, hBase, ?_, ?_⟩
       · intro x hx

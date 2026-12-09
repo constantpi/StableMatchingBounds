@@ -61,9 +61,9 @@ theorem OutwardRotation.exists_kthForMan_of_boundary_gap
         apply hNotAllBefore
         intro σ hσ
         by_contra! hle
-        have hSorted : chain.Sorted (· ≤ ·) :=
-          (OutwardRotation.manChainList_sorted_lt D d m).imp (fun h => h.le)
-        have hOrder := hSorted.rel_get_of_le
+        have hSorted : chain.SortedLE :=
+          (OutwardRotation.manChainList_sorted_lt D d m).sortedLT.sortedLE
+        have hOrder := hSorted.monotone_get
           (a := ⟨k, hkLt⟩) (b := position σ) hle
         rw [hGet σ, List.get_eq_getElem] at hOrder
         exact hNotMem (hLower hOrder hσ)

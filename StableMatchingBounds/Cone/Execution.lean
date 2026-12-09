@@ -71,7 +71,7 @@ theorem Cone.isOutwardSequence_of_linearExtension
       exact hOrder.imp (fun {ρ σ} h hLe => h ((OutwardRotation.backward_le_iff σ ρ).mpr hLe))
     have hElimination := Rotation.isEliminationSequence_of_linearExtension
       K.targetLowerSet D _ hSubset hDifference hReverseOrder
-    simpa only [List.reverse_reverse] using hElimination.reverse_isUndoSequence
+    simpa only [IsOutwardSequence, List.reverse_reverse] using hElimination.reverse_isUndoSequence
 
 -- 原稿: Support size（証明中の相手集合の保存則の一般化）
 /-- 実行に参加する男性をすべて含む集合では、相手の集合が保存される。 -/
@@ -117,7 +117,8 @@ theorem Cone.exists_linearExtension {n : ℕ} {smp : SMP n}
       let a : LinearExtension Rotations := (⟨ρ, hρ⟩ : Rotations)
       have ha : a ∈ sorted := by simp [sorted]
       exact List.mem_map.mpr ⟨a, ha, rfl⟩
-  · have hSorted : sorted.Pairwise (· < ·) := Finset.sort_sorted_lt _
+  · have hSorted : sorted.Pairwise (· < ·) :=
+      (Finset.sortedLT_sort (Finset.univ : Finset (LinearExtension Rotations))).pairwise
     apply List.pairwise_map.mpr
     apply hSorted.imp
     intro a b hab hba

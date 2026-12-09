@@ -48,11 +48,11 @@ noncomputable def OutwardRotation.manChainList {n : ℕ} {smp : SMP n}
 /-- 男性 `m` を含む回転のリストは外向き順序で狭義の昇順である。 -/
 theorem OutwardRotation.manChainList_sorted_lt {n : ℕ} {smp : SMP n}
     (D : LowerSet (Rotation smp)) (dir : OutwardDirection) (m : smp.Man) :
-    (OutwardRotation.manChainList D dir m).Sorted (· < ·) := by
+    (OutwardRotation.manChainList D dir m).Pairwise (· < ·) := by
   classical
   letI : Fintype (OutwardRotation.ManChain D dir m) := Fintype.ofFinite _
-  exact (Finset.sort_sorted (· ≤ ·) Finset.univ).lt_of_le
-    (Finset.sort_nodup (· ≤ ·) Finset.univ)
+  exact (Finset.pairwise_sort Finset.univ (· ≤ ·)).imp₂
+    (fun _ _ => lt_of_le_of_ne) (Finset.sort_nodup Finset.univ (· ≤ ·))
 
 -- 原稿: Cones
 /-- 外向き順序で男性 `m` を含む第 `k` 回転。添字は `1` 始まり。 -/
@@ -80,7 +80,7 @@ theorem OutwardRotation.kthForMan_lt_of_lt {n : ℕ} {smp : SMP n}
       change (OutwardRotation.manChainList D dir m)[j]? = some σ at hσ
       obtain ⟨hi, rfl⟩ := List.getElem?_eq_some_iff.mp hρ
       obtain ⟨hj, rfl⟩ := List.getElem?_eq_some_iff.mp hσ
-      exact (OutwardRotation.manChainList_sorted_lt D dir m).rel_get_of_lt
+      exact (OutwardRotation.manChainList_sorted_lt D dir m).sortedLT.strictMono_get
         (a := ⟨i, hi⟩) (b := ⟨j, hj⟩) (Nat.lt_of_succ_lt_succ hij)
 
 -- 原稿: Cones
@@ -127,7 +127,7 @@ theorem Cone.ncard_manChain_kthPrincipal
     change chain[k]? = some ρ at hρ
     obtain ⟨hk, hρ⟩ := List.getElem?_eq_some_iff.mp hρ
     have hStrict : StrictMono chain.get := fun _ _ h =>
-      (OutwardRotation.manChainList_sorted_lt D dir m).rel_get_of_lt h
+      (OutwardRotation.manChainList_sorted_lt D dir m).sortedLT.strictMono_get h
     let first (i : Fin (k + 1)) := chain.get ⟨i.val, i.isLt.trans_le (Nat.succ_le_of_lt hk)⟩
     have hFirst : StrictMono first := fun _ _ h => hStrict h
     have hRange : Set.range first =

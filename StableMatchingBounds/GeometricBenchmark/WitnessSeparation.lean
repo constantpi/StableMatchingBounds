@@ -142,10 +142,10 @@ private theorem measurable_resampleOn {n : ℕ} {smp : SMP n} (S : Finset smp.Ma
   apply measurable_pi_iff.mpr
   intro w
   by_cases hw : w ∈ S
-  · simpa only [RevealPriority.resampleOn, if_pos hw] using
-      (measurable_pi_apply w).comp (measurable_snd (α := RevealPriority smp))
-  · simpa only [RevealPriority.resampleOn, if_neg hw] using
-      (measurable_pi_apply w).comp (measurable_fst (β := RevealPriority smp))
+  · simp only [RevealPriority.resampleOn, if_pos hw]
+    exact (measurable_pi_apply w).comp measurable_snd
+  · simp only [RevealPriority.resampleOn, if_neg hw]
+    exact (measurable_pi_apply w).comp measurable_fst
 
 -- 原稿: Separating a shared witness（証明中の対数不等式）
 /-- 後退・前進の深度が同時に増える組より、増減が逆の組の対数和が大きい。 -/
@@ -194,9 +194,10 @@ private theorem exists_measurePreserving_swapPriorityAt
     have hExchange (w : smp.Man) :
         MeasurePreserving (exchange w) ((ν w).prod (ν w)) ((ν w).prod (ν w)) := by
       by_cases hw : w = v
-      · simpa [exchange, hw] using
-          (Measure.measurePreserving_swap (μ := ν w) (ν := ν w))
-      · simpa [exchange, hw] using MeasurePreserving.id ((ν w).prod (ν w))
+      · simp only [exchange, if_pos hw]
+        exact Measure.measurePreserving_swap
+      · simp only [exchange, if_neg hw]
+        exact MeasurePreserving.id ((ν w).prod (ν w))
     have hSwapAt : MeasurePreserving swapAt
         (Measure.pi fun w => (ν w).prod (ν w))
         (Measure.pi fun w => (ν w).prod (ν w)) :=
@@ -276,7 +277,8 @@ theorem expected_logOneAddDepths_le_resampleWitness
     rcases le_total (uv.1 v) (uv.2 v) with h | h
     · exact hAscending uv h
     · have hSwap : (e uv).1 v ≤ (e uv).2 v := by
-        simpa only [(hE uv v).1, (hE uv v).2, if_pos rfl] using h
+        simp only [(hE uv v).1, (hE uv v).2, if_pos rfl, if_true]
+        exact h
       have hReverse := hAscending (e uv) hSwap
       rw [hInvolutive, add_comm (f (e uv)), add_comm (g (e uv))] at hReverse
       exact hReverse
