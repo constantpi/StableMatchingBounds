@@ -95,6 +95,6 @@ theorem logApprox_bounds (p : ℕ) (z : ℚ) (hz : 1 < z) :
     simp [div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm]
   rw [hFactor] at hTailBound
   rw [hUpper, ← hSplit]
-  exact ⟨lt_add_of_pos_right _ hTailPos, add_lt_add_left hTailBound _⟩
+  exact ⟨lt_add_of_pos_right _ hTailPos, add_lt_add_right hTailBound _⟩
 
 end StableMatchingBounds

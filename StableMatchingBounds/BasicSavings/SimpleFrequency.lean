@@ -36,7 +36,6 @@ private theorem expect_eventIndicator {α : Type*} [Fintype α] (S : Set α) :
   have hFilter : (Finset.univ.filter fun x => x ∈ S) = (Set.toFinite S).toFinset := by
     ext x
     simp
-    rfl
   simp only [Fintype.expect_eq_sum_div_card, eventIndicator, ← Finset.sum_filter]
   rw [hFilter, Finset.sum_const, nsmul_eq_mul, mul_one, Nat.card_coe_set_eq,
     Set.ncard_eq_toFinset_card S (Set.toFinite S)]
@@ -126,7 +125,7 @@ theorem expectedSimpleDirections_bounds (smp : SMP n) :
         by_cases hBackward : IsSimple p.1 .backward p.2 <;>
         norm_num [simple, both, eventIndicator, PointedMatching.IsSimpleBoth, hForward, hBackward]
     rw [Finset.expect_add_distrib, hBoth] at hComparison
-    exact hComparison.trans (add_le_add_right hOne _)
+    exact hComparison.trans (add_le_add_left hOne _)
   have hDirection (dir : OutwardDirection) :
       (𝔼 p, simple dir p) ≤ 1 - backwardCProbability smp := by
     have hComparison : (𝔼 p, (simple dir p + inI dir p)) ≤ 𝔼 _ : PointedMatching smp, (1 : ℝ) := by

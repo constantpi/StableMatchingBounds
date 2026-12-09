@@ -59,7 +59,8 @@ private theorem lintegral_le_of_nat_tail_le
     (f : ℕ → ℝ) (hf : Monotone f) (h0 : 0 ≤ f 0) :
     (∫⁻ n, ENNReal.ofReal (f n) ∂μ) ≤ ∫⁻ n, ENNReal.ofReal (f n) ∂ν := by
   rw [lintegral_eq_tsum_nat_tail μ f hf h0, lintegral_eq_tsum_nat_tail ν f hf h0]
-  exact add_le_add_left (ENNReal.tsum_le_tsum fun k => mul_le_mul_left' (hTail k) _) _
+  apply add_le_add_right
+  exact ENNReal.tsum_le_tsum fun k => mul_le_mul_of_nonneg_left (hTail k) zero_le
 
 -- 原稿: lem:geometric-tail-benchmark（証明中の独立な分布の比較）
 /-- 独立な深度の積測度では、二つの周辺分布を裾確率の順に一方ずつ比較できる。 -/
@@ -112,13 +113,13 @@ theorem expected_logOneAddDepths_independent_le_geometricLogExpectation
     (μ.prod μ)[fun uv : RevealPriority smp × RevealPriority smp =>
       Cone.logOneAddDepths D uv.1 uv.2 m] ≤ geometricLogExpectation x := by
   let μ := revealPriorityMeasureWithFixed m x
-  let γ := geometricMeasure hx.1 hx.2.le
+  let γ := geometricMeasure ⟨x, hx.1.le, hx.2.le⟩
   let depth (dir : OutwardDirection) (U : RevealPriority smp) :=
     Cone.maxUnrevealedDepth D dir U m
   let law (dir : OutwardDirection) := μ.map (depth dir)
   have hDepthMeas (dir : OutwardDirection) : Measurable (depth dir) :=
     measurable_maxUnrevealedDepth D dir m
-  letI : IsProbabilityMeasure γ := isProbabilityMeasureGeometric hx.1 hx.2.le
+  letI : IsProbabilityMeasure γ := inferInstance
   letI (dir : OutwardDirection) : IsProbabilityMeasure (law dir) := by
     constructor
     change (μ.map (depth dir)) Set.univ = 1
@@ -126,7 +127,7 @@ theorem expected_logOneAddDepths_independent_le_geometricLogExpectation
     simp
   have hTail (dir : OutwardDirection) (k : ℕ) :
       (law dir) (Set.Ici (k + 1)) ≤ γ (Set.Ici (k + 1)) := by
-    change (μ.map (depth dir)) (Set.Ici (k + 1)) ≤ geometricMeasure hx.1 hx.2.le (Set.Ici (k + 1))
+    change (μ.map (depth dir)) (Set.Ici (k + 1)) ≤ geometricMeasure ⟨x, hx.1.le, hx.2.le⟩ (Set.Ici (k + 1))
     rw [Measure.map_apply (hDepthMeas dir) measurableSet_Ici, geometricMeasure_Ici hx,
       ENNReal.ofReal_pow (sub_nonneg.mpr hx.2.le)]
     exact (measure_maxUnrevealedDepth_ge_withFixed D dir m x hx (k + 1) (Nat.zero_lt_succ k)).2

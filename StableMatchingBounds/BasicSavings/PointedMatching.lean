@@ -274,7 +274,8 @@ private theorem second_of_outward_pair
   rw [← hK]
   apply Set.ext
   intro w
-  simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using hOnly w
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+  exact hOnly w
 
 /-- 一回の合法な回転が swap であるとき、その参加者は交換する2人である。 -/
 private theorem swap_containsMan_iff {dir : OutwardDirection} {M N : smp.StableMatching}

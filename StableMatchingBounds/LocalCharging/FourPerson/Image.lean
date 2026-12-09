@@ -102,7 +102,8 @@ private theorem eq_of_containsMan_of_two_partners {M N : smp.StableMatching}
           apply (hStep.containsMan_iff_partnerPermutation_ne m).mp hτ
           apply M.matching.equiv.injective
           change M.matching.partnerOfMan (partnerPermutation M A m) = _
-          simpa only [partnerOfMan_partnerPermutation] using hEq.symm
+          rw [partnerOfMan_partnerPermutation]
+          exact hEq.symm
         have hB := hStep.partnerOfMan_ne_of_changed hBefore m hLeft
         have hC := hStep.partnerOfMan_ne_of_changed (outward_append hBefore hMove) m hLeft
         have hMSet := hPartners [] _ rfl M (by
@@ -122,7 +123,8 @@ private theorem eq_of_containsMan_of_two_partners {M N : smp.StableMatching}
         apply (hMove.containsMan_iff_partnerPermutation_ne m).mp hmπ
         apply B.matching.equiv.injective
         change B.matching.partnerOfMan (partnerPermutation B C m) = _
-        simpa only [partnerOfMan_partnerPermutation] using hEq.symm
+        rw [partnerOfMan_partnerPermutation]
+        exact hEq.symm
       have hEq (π : Rotation smp) (hπ : π ∈ τ :: rs) (hmπ : π.ContainsMan m) : π = τ :=
         (List.mem_cons.mp hπ).resolve_right fun hMem => hAlone π hMem hmπ
       exact (hEq ρ hρ hmρ).trans (hEq σ hσ hmσ).symm

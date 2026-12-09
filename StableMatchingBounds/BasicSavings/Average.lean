@@ -36,7 +36,6 @@ private theorem expect_basicCredit_eq_sub
   simp only [Fintype.expect_eq_sum_div_card, SMP.card_man, sum_basicCredit, sum_simpleIndicator]
   have hnReal : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
   field_simp
-  ring
 
 -- 原稿: lem:basic-credits-average-bound（平均の恒等式）
 /-- 平均基本クレジットを、simple な方向の平均個数で表す。 -/

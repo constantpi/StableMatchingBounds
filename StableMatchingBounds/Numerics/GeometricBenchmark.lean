@@ -162,7 +162,7 @@ private theorem hasSum_geometricBenchmark_and_remainder :
     (hLt (0 + N)) hTail (hMajor N).summable
   rw [(hMajor N).tsum_eq] at hTailLt
   rw [hC0, ← hSummable.sum_add_tsum_nat_add N]
-  have h := add_lt_add_left hTailLt (∑ k ∈ Finset.range N, increment k)
+  have h := add_lt_add_right hTailLt (∑ k ∈ Finset.range N, increment k)
   dsimp only [remainder] at h
   rwa [← add_assoc] at h
 

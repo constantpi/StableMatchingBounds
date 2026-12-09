@@ -14,8 +14,8 @@ printf '%s\n' "$build_output"
 has_sorry=0
 while IFS= read -r line; do
   case "$line" in
-    "warning: StableMatchingBounds.lean:"*": declaration uses 'sorry'" | \
-    "warning: StableMatchingBounds/"*": declaration uses 'sorry'")
+    "warning: StableMatchingBounds.lean:"*': declaration uses `sorry`' | \
+    "warning: StableMatchingBounds/"*': declaration uses `sorry`')
       has_sorry=1
       ;;
   esac
@@ -41,11 +41,17 @@ set_option maxHeartbeats 0 in
     let moduleName := modules[index.toNat]!
     if isLocal moduleName then some (declaration, moduleName) else none
 
-  -- The union is allowed exactly when every declaration's dependencies are allowed.
-  let collect := declarations.forM fun (declaration, _) => CollectAxioms.collect declaration
-  let (_, summary) := (collect.run env).run {}
-  let axioms := summary.axioms.qsort (fun a b => a.toString < b.toString)
+  -- Use Lean's cached axiom dependencies for imported declarations.
+  let mut used : Std.HashSet Name := {}
+  let mut dependents : Std.HashMap Name (Array (Name × Name)) := {}
   let allowed := #[`propext, `Classical.choice, `Quot.sound]
+  for (declaration, moduleName) in declarations do
+    for axiomName in ← collectAxioms declaration do
+      used := used.insert axiomName
+      if !allowed.contains axiomName then
+        dependents := dependents.alter axiomName fun entries =>
+          some ((entries.getD #[]).push (declaration, moduleName))
+  let axioms := used.toArray.qsort (fun a b => a.toString < b.toString)
   let disallowed := axioms.filter (fun axiomName => !allowed.contains axiomName)
   IO.println s!"Checked {(modules.filter isLocal).size} modules and {declarations.size} declarations."
   let axiomNames := String.intercalate ", " (axioms.map Name.toString).toList
@@ -54,13 +60,6 @@ set_option maxHeartbeats 0 in
     IO.println "No disallowed axioms."
     return
 
-  -- Collect individual dependencies only when needed to report violations.
-  let mut dependents : Std.HashMap Name (Array (Name × Name)) := {}
-  for (declaration, moduleName) in declarations do
-    for axiomName in ← collectAxioms declaration do
-      if !allowed.contains axiomName then
-        dependents := dependents.alter axiomName fun entries =>
-          some ((entries.getD #[]).push (declaration, moduleName))
   for axiomName in disallowed do
     let origin := (env.getModuleIdxFor? axiomName).map fun index => modules[index.toNat]!
     IO.eprintln s!"Disallowed axiom {axiomName} (module {origin.map Name.toString |>.getD "unknown"}):"
